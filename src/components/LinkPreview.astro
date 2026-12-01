@@ -4,6 +4,7 @@
     <strong class="preview-title"></strong>
     <p class="preview-byline" hidden></p>
     <p class="preview-summary"></p>
+    <a class="preview-action" hidden></a>
   </div>
 </div>
 
@@ -49,6 +50,21 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 4;
   }
+  .preview-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: .65rem;
+    padding: .25rem .55rem;
+    border-radius: .25rem;
+    color: var(--blue);
+    font-size: .84rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .preview-action::after { content: '↗'; margin-left: .35rem; }
+  .preview-action:hover { background: var(--surface-raised, var(--surface)); text-decoration: underline; }
+  .preview-action:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   #external-link-preview.is-extract-only .preview-summary { margin-top: 0; }
   @media (prefers-reduced-motion: reduce) {
     #external-link-preview { transition: none; transform: none; }
@@ -71,6 +87,7 @@
   let openTimer: number;
   let closeTimer: number;
   let request = 0;
+  let touchOpenedLink: HTMLAnchorElement | undefined;
 
   function wikipediaEndpoint(url: URL) {
     if (!/(^|\.)wikipedia\.org$/.test(url.hostname)) return;
@@ -170,6 +187,7 @@
       else active.removeAttribute('aria-describedby');
     }
     active = undefined;
+    touchOpenedLink = undefined;
     const card = document.getElementById(previewId);
     if (card) {
       card.classList.remove('is-visible');
@@ -195,6 +213,7 @@
     const byline = card.querySelector<HTMLElement>('.preview-byline')!;
     const kind = card.querySelector<HTMLElement>('.preview-kind')!;
     const title = card.querySelector<HTMLElement>('.preview-title')!;
+    const action = card.querySelector<HTMLAnchorElement>('.preview-action')!;
     kind.textContent = preview.kind ?? '';
     kind.hidden = !preview.kind;
     title.textContent = preview.title ?? '';
@@ -202,6 +221,9 @@
     renderTextWithMath(card.querySelector<HTMLElement>('.preview-summary')!, preview.summary);
     byline.textContent = preview.byline ?? '';
     byline.hidden = !preview.byline;
+    action.href = active?.href ?? '#';
+    action.textContent = 'Visit source';
+    action.hidden = !active;
     card.classList.toggle('is-extract-only', !preview.kind && !preview.title && !preview.byline);
     card.setAttribute('aria-hidden', 'false');
   }
@@ -258,6 +280,28 @@
       });
     }, event ? 180 : 0);
   }
+
+  document.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('.preview-action')) return;
+    const link = linkAt(event.target);
+    if (!link) return;
+    const target = previewTarget(link);
+    if (!target || !event.isTrusted) return;
+    if (touchOpenedLink === link && active === link) {
+      hide();
+      return;
+    }
+    event.preventDefault();
+    touchOpenedLink = link;
+    show(link);
+  });
+
+  document.getElementById(previewId)?.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('.preview-action')) {
+      touchOpenedLink = undefined;
+      hide();
+    }
+  });
 
   document.addEventListener('pointerover', (event) => {
     if (event.pointerType !== 'mouse') return;
