@@ -5,6 +5,6 @@ summary: "With Jonah Weinbaum, formalised a full recovery of the Enigma I rotors
 kind: "research"
 relatedQuestions: ["hidden-structure-in-cryptography"]
 relatedInvestigations: ["enigma-cryptanalysis"]
-relatedNotes: []
+relatedPosts: []
 url: "/enigma/determining-rotor-wirings.pdf"
 ---

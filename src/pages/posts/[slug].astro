@@ -1,0 +1,37 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { entrySlug, formatDate, getAtlasContent, readingTime, topicSlug } from '../../lib/atlas';
+
+export async function getStaticPaths() {
+  const { posts, questions, investigations } = await getAtlasContent();
+  return posts.map((post) => ({ params: { slug: entrySlug(post) }, props: {
+    post,
+    questions: questions.filter((item) => post.data.relatedQuestions.includes(item.id)),
+    investigations: investigations.filter((item) => post.data.relatedInvestigations.includes(item.id)),
+  } }));
+}
+interface Props { post: CollectionEntry<'posts'>; questions: CollectionEntry<'questions'>[]; investigations: CollectionEntry<'investigations'>[]; }
+const { post, questions, investigations } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Layout title={`${post.data.title} — Posts`} description={post.data.description} image={post.data.banner?.avif ?? post.data.banner?.png} type="article">
+  <Header />
+  <main id="main-content" class={`posts-page ${post.data.banner ? 'detail-page has-cover' : 'detail-page'}`}>
+    <header class="detail-header"><div class="shell"><p class="eyebrow">{post.data.kind.replace('-', ' ')}</p><h1>{post.data.title}</h1><p class="detail-question">{post.data.description}</p><div class="detail-meta meta"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time><span>{readingTime(post.body)}</span><span class="tag-list">{post.data.topics.map((topic) => <a class="tag-chip" href={`/tags/${topicSlug(topic)}/`}>{topic}</a>)}</span></div></div></header>
+    {post.data.banner && <div class="cover-image-frame shell detail-banner" data-reveal><picture><source srcset={post.data.banner.avif} type="image/avif" /><img class="cover-image" src={post.data.banner.png} alt={post.data.banner.alt} loading="eager" /></picture><div class="cover-image-copy"><p class="eyebrow">{post.data.kind.replace('-', ' ')}</p><h1>{post.data.title}</h1><p class="detail-question">{post.data.description}</p><div class="detail-meta meta"><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time><span>{readingTime(post.body)}</span><span class="tag-list">{post.data.topics.map((topic) => <a class="tag-chip" href={`/tags/${topicSlug(topic)}/`}>{topic}</a>)}</span></div></div></div>}
+    <div class="shell detail-grid">
+      <article class="prose"><Content /></article>
+      <aside class="detail-aside" aria-label="Related material">
+        <div class="aside-block"><h2>Published</h2><span class="meta">{formatDate(post.data.date)}</span></div>
+        {questions.length > 0 && <div class="aside-block"><h2>Related questions</h2>{questions.map((question) => <a href={`/questions/${question.id}/`}>{question.data.title}</a>)}</div>}
+        {investigations.length > 0 && <div class="aside-block"><h2>Related investigations</h2>{investigations.map((item) => <a href={`/projects/${item.id}/`}>{item.data.title}</a>)}</div>}
+        <div class="aside-block"><a href="/posts/">← All posts</a></div>
+      </aside>
+    </div>
+  </main>
+  <Footer />
+</Layout>

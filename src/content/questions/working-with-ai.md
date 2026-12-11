@@ -5,7 +5,7 @@ status: "speculative curiosity"
 domains: ["Artificial Intelligence","Learning","Philosophy","Knowledge","Information Quality"]
 featuredOrder: 6
 relatedInvestigations: []
-relatedNotes: []
+relatedPosts: []
 ---
 
 The pace of AI makes this feel personal. It is entering areas I associate with human intellect, and its speed makes me question how I should learn, work, and decide what is worth spending years on.

@@ -6,7 +6,7 @@ domains: ["Algorithms", "Software Engineering", "Complex Systems"]
 archived: true
 featuredOrder: 4
 relatedInvestigations: []
-relatedNotes: []
+relatedPosts: []
 ---
 
 Building software repeatedly returns me to this question. The cleanest model is rarely the whole system. Constraints, users, failure modes, and maintenance reveal what the original abstraction missed.

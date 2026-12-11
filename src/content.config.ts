@@ -19,7 +19,7 @@ const questions = defineCollection({
     archived: z.boolean().default(false),
     featuredOrder: z.number().int().positive(),
     relatedInvestigations: z.array(z.string()).default([]),
-    relatedNotes: z.array(z.string()).default([]),
+    relatedPosts: z.array(z.string()).default([]),
   }),
 });
 
@@ -67,7 +67,7 @@ const investigations = defineCollection({
   }),
 });
 
-const notes = defineCollection({
+const posts = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
   schema: z.object({
     title: z.string(),
@@ -97,9 +97,9 @@ const trail = defineCollection({
     kind: z.enum(['research', 'release', 'contribution', 'leadership', 'learning']),
     relatedQuestions: z.array(z.string()).default([]),
     relatedInvestigations: z.array(z.string()).default([]),
-    relatedNotes: z.array(z.string()).default([]),
+    relatedPosts: z.array(z.string()).default([]),
     url: z.string().optional(),
   }),
 });
 
-export const collections = { questions, investigations, notes, trail };
+export const collections = { questions, investigations, posts, trail };

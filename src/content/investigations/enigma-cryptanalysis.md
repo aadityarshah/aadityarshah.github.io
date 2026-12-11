@@ -24,7 +24,7 @@ evidence:
   - label: "SRIP research repository"
     url: "https://github.com/aadityarshah/srip-2026"
   - label: "Field report"
-    url: "/notes/srip-experience/"
+    url: "/posts/srip-experience/"
 milestones:
   - date: 2026-05-07
     label: "Started"

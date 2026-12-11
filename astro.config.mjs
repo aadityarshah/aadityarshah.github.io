@@ -35,6 +35,10 @@ function rehypeGithubAlerts() {
 export default defineConfig({
   site: 'https://aadityarshah.github.io',
   base: '/',
+  redirects: {
+    '/notes': '/posts/',
+    '/notes/[slug]': '/posts/[slug]',
+  },
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],

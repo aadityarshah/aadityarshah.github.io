@@ -5,5 +5,5 @@ summary: "Began studying the mathematics of the Enigma machine, Rejewski's work,
 kind: "research"
 relatedQuestions: ["hidden-structure-in-cryptography"]
 relatedInvestigations: ["enigma-cryptanalysis"]
-relatedNotes: []
+relatedPosts: []
 ---

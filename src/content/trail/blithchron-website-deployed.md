@@ -5,6 +5,6 @@ summary: "As a Design and Tech Coordinator, deployed the Blithchron 2027 website
 kind: "leadership"
 relatedQuestions: []
 relatedInvestigations: ["blithchron-website"]
-relatedNotes: []
+relatedPosts: []
 url: "https://blithchron.iitgn.ac.in"
 ---

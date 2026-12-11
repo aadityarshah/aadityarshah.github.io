@@ -5,7 +5,7 @@ status: "foundational reading"
 domains: ["Quantum Computing", "Mathematics", "Algorithms"]
 featuredOrder: 2
 relatedInvestigations: ["quantum-simulator"]
-relatedNotes: []
+relatedPosts: []
 ---
 
 I have started exploring computational complexity theory and its intersection with quantum computing. My intuition that quantum computation could offer an advantage comes from the principles of quantum mechanics, mainly superposition. I also wonder whether entanglement can be used to help produce speedups, and what role it plays. I do not yet understand how these ideas translate into a computational advantage, or how far that intuition can be justified.

@@ -5,7 +5,7 @@ status: "foundational reading"
 domains: ["Computational Complexity","Quantum Computing"]
 featuredOrder: 3
 relatedInvestigations: []
-relatedNotes: []
+relatedPosts: []
 ---
 
 I know the informal definitions of P, NP, BQP, PSPACE, BPP, and PP. What I want to understand next is how their relationships are proved, and where our knowledge stops.

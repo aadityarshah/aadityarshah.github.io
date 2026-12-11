@@ -5,7 +5,7 @@ status: "foundational reading"
 domains: ["Computational Complexity","Models of Computation"]
 featuredOrder: 5
 relatedInvestigations: []
-relatedNotes: []
+relatedPosts: []
 ---
 
 While exploring [Kewen Wu's technical report on quantum advantages through Fourier growth](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2025/EECS-2025-39.html), I came across the idea of characterizing what allows quantum speedups. It made me wonder which features of computational models allow them to produce speedups.

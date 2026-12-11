@@ -6,5 +6,5 @@ summary: "After SRIP, formal analysis of a remaining rotor-recovery step confirm
 kind: "research"
 relatedQuestions: ["hidden-structure-in-cryptography"]
 relatedInvestigations: ["enigma-cryptanalysis"]
-relatedNotes: []
+relatedPosts: []
 ---

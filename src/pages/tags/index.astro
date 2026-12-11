@@ -3,9 +3,9 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { getAtlasContent, topicSlug } from '../../lib/atlas';
-const { questions, notes } = await getAtlasContent();
+const { questions, posts } = await getAtlasContent();
 const counts = new Map<string, { label: string; count: number }>();
-for (const label of [...questions.flatMap((item) => item.data.domains), ...notes.flatMap((item) => item.data.topics)]) {
+for (const label of [...questions.flatMap((item) => item.data.domains), ...posts.flatMap((item) => item.data.topics)]) {
   const slug = topicSlug(label);
   const current = counts.get(slug);
   counts.set(slug, { label, count: (current?.count ?? 0) + 1 });
@@ -13,10 +13,10 @@ for (const label of [...questions.flatMap((item) => item.data.domains), ...notes
 const topics = [...counts.entries()].map(([slug, value]) => ({ slug, ...value })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 ---
 
-<Layout title="Topics — Aaditya Shah" description="Subject entrances into questions, investigations, and notes.">
+<Layout title="Topics — Aaditya Shah" description="Subject entrances into questions, investigations, and posts.">
   <Header />
   <main id="main-content">
-    <header class="page-hero"><div class="shell"><h1>Topics</h1><p>Browse projects, questions, and notes by subject.</p></div></header>
+    <header class="page-hero"><div class="shell"><h1>Topics</h1><p>Browse projects, questions, and posts by subject.</p></div></header>
     <section class="page-body"><div class="shell topic-index">{topics.map((topic) => <a href={`/tags/${topic.slug}/`}><strong>{topic.label}</strong><span class="meta">{topic.count} {topic.count === 1 ? 'entry' : 'entries'} ↗</span></a>)}</div></section>
   </main>
   <Footer />

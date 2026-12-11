@@ -1,6 +1,6 @@
 # Aaditya Shah — Living Research Atlas
 
-A personal website organized around questions, investigations, notes, and a chronological trail. It is built with Astro and deployed to GitHub Pages at [aadityarshah.github.io](https://aadityarshah.github.io).
+A personal website organized around questions, investigations, posts, and a chronological trail. It is built with Astro and deployed to GitHub Pages at [aadityarshah.github.io](https://aadityarshah.github.io).
 
 ## Philosophy
 
@@ -13,7 +13,7 @@ Content lives in `src/content/`:
 ```text
 questions/       Open questions and their current stage
 investigations/  Research and engineering work framed by an initiating question
-posts/           Notes, essays, field reports, and reflections
+posts/           Posts: notes, essays, field reports, and reflections
 trail/           Dated milestones and changes in the work
 ```
 
@@ -25,15 +25,15 @@ Use one of: `active investigation`, `foundational reading`, `speculative curiosi
 
 These describe the current mode of inquiry, not the quality or importance of the question.
 
-### Draft notes
+### Draft posts
 
-Set `draft: true` in a note's frontmatter. Drafts are excluded from production pages, topic counts, indexes, and cross-reference validation.
+Set `draft: true` in a post's frontmatter. Drafts are excluded from production pages, topic counts, indexes, and cross-reference validation.
 
 ### Stable routes
 
 The public labels changed while useful URLs remain stable:
 
-- `/notes` → Notes
+- `/posts` → Posts (`/notes` redirects here)
 - `/projects` → Investigations
 - `/timeline` → Trail
 - `/tags` → Topics

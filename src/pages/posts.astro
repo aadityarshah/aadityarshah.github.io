@@ -1,0 +1,31 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { entrySlug, formatDate, getAtlasContent, readingTime, topicSlug } from '../lib/atlas';
+const { posts } = await getAtlasContent();
+---
+
+<Layout title="Posts — Aaditya Shah" description="Field reports, technical posts, essays, and reflections from questions in motion.">
+  <Header />
+  <main id="main-content" class="posts-page">
+    <header class="page-hero"><div class="shell"><p class="eyebrow">Posts</p><h1>Working explanations.</h1><p>Field reports, technical posts, and reflections. Some record a result. Others preserve the path that made the result understandable.</p></div></header>
+    <section class="page-body"><div class="shell">
+      <ul class="post-list">
+        {posts.map((post) => <li class="post-item"><div><time class="meta" datetime={post.data.date.toISOString()}>{formatDate(post.data.date, 'short')}</time><span class="kind">{post.data.kind}</span></div><div><a href={`/posts/${entrySlug(post)}/`}><h2>{post.data.title}</h2></a><p>{post.data.description}</p><div class="modes meta"><span>{readingTime(post.body)}</span><span class="tag-list">{post.data.topics.map((topic) => <a class="tag-chip" href={`/tags/${topicSlug(topic)}/`}>{topic}</a>)}</span></div></div></li>)}
+      </ul>
+    </div></section>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .post-item { grid-template-columns: 150px 1fr; padding: 2rem 0; }
+  .post-item h2 { font-family: var(--display); font-size: clamp(2rem, 4vw, 3.1rem); font-weight: 460; line-height: 1.08; margin-bottom: .75rem; }
+  .post-item .kind { display: block; color: var(--rust); margin-top: .45rem; }
+  @media (max-width: 700px) {
+    .post-item { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding-block: 1.25rem; }
+    .post-item .kind { display: inline-block; margin: 0 0 0 .75rem; }
+    .post-item .modes { margin-top: .75rem; }
+  }
+</style>

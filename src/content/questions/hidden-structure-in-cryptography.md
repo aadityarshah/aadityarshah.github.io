@@ -6,7 +6,7 @@ domains: ["Cryptography", "Mathematics", "Algorithms"]
 started: 2026-05-07
 featuredOrder: 1
 relatedInvestigations: ["enigma-cryptanalysis"]
-relatedNotes: ["srip-experience"]
+relatedPosts: ["srip-experience"]
 ---
 
 The Enigma machine makes this question concrete: what can intercepted indicators determine about the rotor wirings, and which ambiguities remain when the evidence reveals only a conjugacy relation or a wiring up to twist?

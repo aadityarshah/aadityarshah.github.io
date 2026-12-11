@@ -5,7 +5,7 @@ status: "foundational reading"
 domains: ["Quantum Computing","Algorithms","Computational Complexity"]
 featuredOrder: 4
 relatedInvestigations: []
-relatedNotes: []
+relatedPosts: []
 ---
 
 Even if a quantum advantage can be established in some setting, I do not yet understand its scope. Could quantum computation help with every kind of problem, or only particular families?

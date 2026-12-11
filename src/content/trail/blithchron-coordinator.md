@@ -6,5 +6,5 @@ summary: "Joined Blithchron's Design and Tech team as a Junior Technology and De
 kind: "leadership"
 relatedQuestions: []
 relatedInvestigations: ["blithchron-app"]
-relatedNotes: []
+relatedPosts: []
 ---

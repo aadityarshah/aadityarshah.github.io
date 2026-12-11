@@ -44,7 +44,7 @@ export const GET: APIRoute = async () => {
   const entries = [
     ...content.questions,
     ...content.investigations,
-    ...content.notes,
+    ...content.posts,
     ...content.trail,
   ];
   const ids = new Set<string>();

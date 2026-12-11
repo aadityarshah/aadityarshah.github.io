@@ -5,6 +5,6 @@ summary: "Documented the Enigma cryptanalysis investigation, its simulations, an
 kind: "research"
 relatedQuestions: ["hidden-structure-in-cryptography"]
 relatedInvestigations: ["enigma-cryptanalysis"]
-relatedNotes: ["srip-experience"]
-url: "/notes/srip-experience/"
+relatedPosts: ["srip-experience"]
+url: "/posts/srip-experience/"
 ---

@@ -5,9 +5,9 @@ import Footer from '../components/Footer.astro';
 import EnigmaReconstruction from '../components/EnigmaReconstruction.astro';
 import { personalData } from '../data/personal.js';
 import { entrySlug, formatDate, getAtlasContent } from '../lib/atlas';
-const { investigations, notes, trail } = await getAtlasContent();
+const { investigations, posts, trail } = await getAtlasContent();
 const selectedWorks = investigations.filter(item => item.data.homepageFeatured && item.id !== 'enigma-cryptanalysis');
-const latestNote = notes[0];
+const latestPost = posts[0];
 const recentUpdates = trail.slice(0, 3);
 ---
 <Layout title="Aaditya Shah — Mathematics, computation & experiments" description="CSE undergraduate at IIT Gandhinagar. Enigma cryptanalysis, contributions to quantum software, and experiments in computation.">
@@ -37,7 +37,7 @@ const recentUpdates = trail.slice(0, 3);
     </section>
     <section class="shell notebook-updates" aria-label="Recent activity and writing">
       <div class="activity-column"><div class="notebook-heading"><h2>Recent activity</h2><a href="/timeline/" class="section-link">Full trail</a></div><ol class="activity-list">{recentUpdates.map(entry => <li><time class="meta" datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time><h3><a href={entry.data.url ?? '/timeline/'}>{entry.data.title}</a></h3><p>{entry.data.summary}</p></li>)}</ol></div>
-      {latestNote && <div class="writing-column"><div class="notebook-heading"><h2>Recent writing</h2><a href="/notes/" class="section-link">All notes</a></div><article class="writing-feature"><p class="meta">{formatDate(latestNote.data.date)}</p><h3><a href={'/notes/' + entrySlug(latestNote) + '/'}>{latestNote.data.title}</a></h3><p>{latestNote.data.description}</p><a class="text-link" href={'/notes/' + entrySlug(latestNote) + '/'}>Read the essay</a></article><p class="notebook-aside">This is a working notebook. Questions stay open, experiments change the explanation, and the writing follows.</p></div>}
+      {latestPost && <div class="writing-column"><div class="notebook-heading"><h2>Recent writing</h2><a href="/posts/" class="section-link">All posts</a></div><article class="writing-feature"><p class="meta">{formatDate(latestPost.data.date)}</p><h3><a href={'/posts/' + entrySlug(latestPost) + '/'}>{latestPost.data.title}</a></h3><p>{latestPost.data.description}</p><a class="text-link" href={'/posts/' + entrySlug(latestPost) + '/'}>Read the essay</a></article><p class="notebook-aside">This is a working notebook. Questions stay open, experiments change the explanation, and the writing follows.</p></div>}
     </section>
     <section class="shell contact-strip"><div><p class="eyebrow">Get in touch</p><h2>Have a question in common?</h2><p>I’d be glad to talk about mathematics, quantum computing, or something you’re building.</p></div><a class="button primary" href={'mailto:' + personalData.socialLinks.mail}>Write to me</a></section>
   </main>
