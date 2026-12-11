@@ -3,24 +3,25 @@ import { render, type CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import { formatDate, getAtlasContent } from '../../lib/atlas';
+import Thread from '../../components/Thread.astro';
+import { entrySlug, formatDate, getAtlasContent } from '../../lib/atlas';
 
 export async function getStaticPaths() {
-  const { questions, investigations } = await getAtlasContent();
+  const { questions, investigations, posts } = await getAtlasContent();
   return questions.map((question) => ({
     params: { slug: question.id },
-    props: { question, investigations: investigations.filter((item) => question.data.relatedInvestigations.includes(item.id)) },
+    props: { question, investigations: investigations.filter((item) => question.data.relatedInvestigations.includes(item.id)), posts: posts.filter((item) => question.data.relatedPosts.includes(entrySlug(item))) },
   }));
 }
 
-interface Props { question: CollectionEntry<'questions'>; investigations: CollectionEntry<'investigations'>[]; }
-const { question, investigations } = Astro.props;
+interface Props { question: CollectionEntry<'questions'>; investigations: CollectionEntry<'investigations'>[]; posts: CollectionEntry<'posts'>[]; }
+const { question, investigations, posts } = Astro.props;
 const { Content } = await render(question);
 ---
 
 <Layout title={`${question.data.title} — Questions`} description={question.data.summary} type="article">
   <Header />
-  <main id="main-content">
+  <main id="main-content" class="question-page">
     <header class="detail-header"><div class="shell"><p class="eyebrow">Question · {question.data.status}</p><h1>{question.data.title}</h1><p class="detail-question">{question.data.summary}</p><div class="detail-meta meta">{question.data.started && <span>Followed since {formatDate(question.data.started, 'short')}</span>}<span class="tag-list">{question.data.domains.map((domain) => <a class="tag-chip" href={`/tags/${domain.toLowerCase().replace(/[^a-z0-9]+/g, '-')}/`}>{domain}</a>)}</span></div></div></header>
     <div class="shell detail-grid">
       <article class="prose"><Content /></article>
@@ -31,6 +32,11 @@ const { Content } = await render(question);
         <div class="aside-block"><a href="/questions">← All questions</a></div>
       </aside>
     </div>
+    <div class="shell"><Thread stages={[
+      { label: 'Question', items: [{ title: question.data.title, href: '', current: true }] },
+      { label: 'Investigations', items: investigations.map((item) => ({ title: item.data.title, href: `/projects/${item.id}/` })) },
+      { label: 'Writing', items: posts.map((item) => ({ title: item.data.title, href: `/posts/${entrySlug(item)}/` })) },
+    ]} /></div>
   </main>
   <Footer />
 </Layout>

@@ -3,8 +3,9 @@ title: "Can quantum advantage be proved formally?"
 summary: "Quantum computing feels intuitively different. I want to understand what would establish an advantage over classical computation, and what exactly such a proof would compare."
 status: "foundational reading"
 domains: ["Quantum Computing", "Mathematics", "Algorithms"]
-featuredOrder: 2
-relatedInvestigations: ["quantum-simulator"]
+featuredOrder: 4
+group: "quantum-foundations"
+relatedInvestigations: []
 relatedPosts: []
 ---
 

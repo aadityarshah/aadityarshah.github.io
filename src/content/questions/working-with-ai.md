@@ -3,7 +3,7 @@ title: "How do I use AI without losing my own judgment?"
 summary: "AI can help me learn and work faster, but I still want to understand what I am doing, choose my own direction, and avoid adding more empty content to the world."
 status: "speculative curiosity"
 domains: ["Artificial Intelligence","Learning","Philosophy","Knowledge","Information Quality"]
-featuredOrder: 6
+featuredOrder: 3
 relatedInvestigations: []
 relatedPosts: []
 ---

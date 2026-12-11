@@ -1,0 +1,146 @@
+---
+// A layered map of how questions, investigations and writing connect.
+// Built only from existing `related*` fields. Server-rendered SVG; hover/focus behaviour is a few lines of script below.
+import type { CollectionEntry } from 'astro:content';
+import { activeQuestionIds, entrySlug } from '../lib/atlas';
+
+interface Props {
+  questions: CollectionEntry<'questions'>[];
+  investigations: CollectionEntry<'investigations'>[];
+  posts: CollectionEntry<'posts'>[];
+}
+const { questions, investigations, posts } = Astro.props;
+
+type Kind = 'q' | 'i' | 'p';
+interface Node { key: string; kind: Kind; title: string; href: string; active: boolean; lines: string[]; x: number; y: number }
+
+// Edges: union of both directions, so either side may declare the relation.
+const pairs = new Set<string>();
+const link = (a: string, b: string) => pairs.add(a < b ? `${a}|${b}` : `${b}|${a}`);
+for (const q of questions) {
+  q.data.relatedInvestigations.forEach((id) => link(`q:${q.id}`, `i:${id}`));
+  q.data.relatedPosts.forEach((id) => link(`q:${q.id}`, `p:${id}`));
+}
+for (const i of investigations) i.data.relatedQuestions.forEach((id) => link(`i:${i.id}`, `q:${id}`));
+for (const p of posts) {
+  const id = entrySlug(p);
+  p.data.relatedQuestions.forEach((q) => link(`p:${id}`, `q:${q}`));
+  p.data.relatedInvestigations.forEach((i) => link(`p:${id}`, `i:${i}`));
+}
+const connected = new Set<string>();
+const edgeList = [...pairs].map((pair) => pair.split('|') as [string, string]).filter(([a, b]) => {
+  const keys = new Set([...questions.map((q) => `q:${q.id}`), ...investigations.map((i) => `i:${i.id}`), ...posts.map((p) => `p:${entrySlug(p)}`)]);
+  return keys.has(a) && keys.has(b);
+});
+edgeList.forEach(([a, b]) => { connected.add(a); connected.add(b); });
+
+const wrap = (text: string, max = 34, maxLines = 3) => {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    if (line && (line + ' ' + word).length > max) { lines.push(line); line = word; } else line = line ? `${line} ${word}` : word;
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, '') + '…'; }
+  return lines;
+};
+
+// Order each column by the position of its first linked question, so edges cross less.
+const qIndex = new Map(questions.map((q, n) => [`q:${q.id}`, n]));
+const firstQ = (key: string) => Math.min(...edgeList.filter((e) => e.includes(key)).flatMap((e) => e).filter((k) => qIndex.has(k)).map((k) => qIndex.get(k)!), 99);
+
+const activeIds = activeQuestionIds(questions);
+const qNodes = questions.map((q) => ({ key: `q:${q.id}`, kind: 'q' as Kind, title: q.data.title, href: `/questions/${q.id}/`, active: activeIds.has(q.id) }));
+const iNodes = investigations.filter((i) => connected.has(`i:${i.id}`)).map((i) => ({ key: `i:${i.id}`, kind: 'i' as Kind, title: i.data.homepageTitle ?? i.data.title, href: `/projects/${i.id}/`, active: false })).sort((a, b) => firstQ(a.key) - firstQ(b.key));
+const pNodes = posts.filter((p) => connected.has(`p:${entrySlug(p)}`)).map((p) => ({ key: `p:${entrySlug(p)}`, kind: 'p' as Kind, title: p.data.title, href: `/posts/${entrySlug(p)}/`, active: false })).sort((a, b) => firstQ(a.key) - firstQ(b.key));
+
+// The map only earns its space once enough questions are connected to something.
+// Below this it would be mostly empty, so the whole section is omitted.
+const MIN_CONNECTED_QUESTIONS = 5;
+const show = qNodes.filter((n) => connected.has(n.key)).length >= MIN_CONNECTED_QUESTIONS;
+
+const ROW = 70, CELL = 285, COLS = [0, 357, 714], TOP = 46, W = 1000;
+const rows = Math.max(qNodes.length, iNodes.length, pNodes.length);
+const H = TOP + rows * ROW + 8;
+const place = (list: typeof qNodes, col: number): Node[] => list.map((n, idx) => ({
+  ...n, lines: wrap(n.title), x: COLS[col], y: TOP + ((rows - list.length) * ROW) / 2 + idx * ROW + ROW / 2,
+}));
+const nodes = [...place(qNodes, 0), ...place(iNodes, 1), ...place(pNodes, 2)];
+const byKey = new Map(nodes.map((n) => [n.key, n]));
+const colOf = (n: Node) => (n.kind === 'q' ? 0 : n.kind === 'i' ? 1 : 2);
+
+const edges = edgeList.map(([a, b]) => {
+  let from = byKey.get(a)!, to = byKey.get(b)!;
+  if (colOf(from) > colOf(to)) [from, to] = [to, from];
+  const x1 = from.x + CELL, y1 = from.y, x2 = to.x, y2 = to.y, mid = (x2 - x1) / 2;
+  return { a, b, d: `M${x1} ${y1} C${x1 + mid} ${y1} ${x2 - mid} ${y2} ${x2} ${y2}` };
+});
+const heads: [string, number][] = [['Questions', 0], ['Investigations', 1], ['Writing', 2]];
+const groups: [string, Node[]][] = [['Questions', nodes.filter((n) => n.kind === 'q')], ['Investigations', nodes.filter((n) => n.kind === 'i')], ['Writing', nodes.filter((n) => n.kind === 'p')]];
+---
+
+{show && (
+<section class="shell atlas-section" aria-labelledby="atlas-heading">
+  <div class="notebook-heading"><h2 id="atlas-heading">The atlas</h2><a href="/questions/" class="section-link">All questions</a></div>
+  <p class="atlas-caption">Questions lead to investigations, and investigations to writing.<span class="atlas-hint"> Hover or focus anything to follow its thread.</span></p>
+<div class="atlas" data-atlas data-reveal>
+  <svg class="atlas-svg" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Map of questions, investigations and writing, and how they connect">
+    {heads.map(([label, col]) => <text class="atlas-head" x={COLS[col]} y="14">{label}</text>)}
+    {heads.map(([, col]) => <line class="atlas-headrule" x1={COLS[col]} x2={COLS[col] + CELL} y1="26" y2="26" />)}
+    <g class="atlas-edges">
+      {edges.map((edge) => <path class="atlas-edge" d={edge.d} pathLength="1" data-edge data-a={edge.a} data-b={edge.b} />)}
+    </g>
+    {nodes.map((n) => (
+      <a class="atlas-node" href={n.href} data-node={n.key} data-kind={n.kind} data-active={n.active ? 'true' : undefined} aria-label={n.title}>
+        <rect class="atlas-hit" x={n.x - 8} y={n.y - ROW / 2 + 4} width={CELL + 8} height={ROW - 8} />
+        {n.kind === 'q' && <circle class="atlas-mark" cx={n.x + 6} cy={n.y} r="4.5" />}
+        {n.kind === 'i' && <rect class="atlas-mark" x={n.x + 1.5} y={n.y - 4.5} width="9" height="9" />}
+        {n.kind === 'p' && <path class="atlas-mark" d={`M${n.x + 6} ${n.y - 6} L${n.x + 12} ${n.y} L${n.x + 6} ${n.y + 6} L${n.x} ${n.y} Z`} />}
+        <text class="atlas-label" x={n.x + 24} y={n.y - ((n.lines.length - 1) * 18) / 2 + 5}>
+          {n.lines.map((line, idx) => <tspan x={n.x + 24} dy={idx === 0 ? 0 : 18}>{line}</tspan>)}
+        </text>
+        <circle class="atlas-port" cx={n.x + CELL} cy={n.y} r="2.5" />
+      </a>
+    ))}
+  </svg>
+
+  <div class="atlas-lists">
+    {groups.map(([label, list]) => (
+      <div>
+        <h3 class="eyebrow">{label}</h3>
+        <ul>{list.map((n) => <li><a href={n.href}>{n.title}</a></li>)}</ul>
+      </div>
+    ))}
+  </div>
+</div>
+</section>
+)}
+
+<script>
+  // Hovering or focusing a node lights its direct connections and quiets the rest.
+  const clear = (root: Element) => {
+    root.removeAttribute('data-focus');
+    root.querySelectorAll('.is-on').forEach((el) => el.classList.remove('is-on'));
+  };
+  const light = (node: Element) => {
+    const root = node.closest('[data-atlas]');
+    if (!root) return;
+    clear(root);
+    const key = node.getAttribute('data-node')!;
+    const near = new Set([key]);
+    root.querySelectorAll('[data-edge]').forEach((edge) => {
+      const a = edge.getAttribute('data-a')!, b = edge.getAttribute('data-b')!;
+      if (a === key || b === key) { edge.classList.add('is-on'); near.add(a); near.add(b); }
+    });
+    root.querySelectorAll('[data-node]').forEach((n) => { if (near.has(n.getAttribute('data-node')!)) n.classList.add('is-on'); });
+    root.setAttribute('data-focus', 'true');
+  };
+  const nodeOf = (event: Event) => (event.target instanceof Element ? event.target.closest('[data-node]') : null);
+  document.addEventListener('pointerover', (event) => { const n = nodeOf(event); if (n) light(n); });
+  document.addEventListener('focusin', (event) => { const n = nodeOf(event); if (n) light(n); });
+  document.addEventListener('pointerout', (event) => {
+    const n = nodeOf(event);
+    if (n && !(event.relatedTarget instanceof Element && n.contains(event.relatedTarget))) { const r = n.closest('[data-atlas]'); if (r) clear(r); }
+  });
+  document.addEventListener('focusout', (event) => { const n = nodeOf(event); const r = n?.closest('[data-atlas]'); if (r) clear(r); });
+</script>

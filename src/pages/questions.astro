@@ -2,17 +2,73 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { getAtlasContent } from '../lib/atlas';
-const { questions } = await getAtlasContent();
+import { ACTIVE_ENTRY_COUNT, getAtlasContent, questionEntries } from '../lib/atlas';
+const { questions, investigations } = await getAtlasContent();
+// Questions arrive sorted by featuredOrder: the first three are the ones getting active attention.
+const entries = questionEntries(questions);
+const active = entries.slice(0, ACTIVE_ENTRY_COUNT);
+const parked = entries.slice(ACTIVE_ENTRY_COUNT).flatMap((entry) => entry.questions);
+const investigationTitle = (id: string) => investigations.find((item) => item.id === id)?.data.title;
 ---
 
 <Layout title="Questions — Aaditya Shah" description="Open questions across mathematics, computation, quantum computing, cryptography, and related curiosities.">
   <Header />
-  <main id="main-content">
+  <main id="main-content" class="questions-page">
     <header class="page-hero"><div class="shell"><h1>Questions I’m exploring</h1><p>These are questions I keep coming back to. Some have become investigations. Others are things I have only started exploring.</p></div></header>
-    <section class="page-body"><div class="shell question-grid">
-      {questions.map((question) => <a class="question-card" href={`/questions/${question.id}/`}><h2>{question.data.title}</h2><p>{question.data.summary}</p><footer><span class="status">{question.data.status}</span><span class="tag-list">{question.data.domains.map((domain) => <span class="topic tag-chip">{domain}</span>)}</span></footer></a>)}
-    </div></section>
+    <section class="shell q-active" aria-labelledby="active-heading">
+      <h2 class="q-section-label" id="active-heading">Active now</h2>
+      <ol class="q-active-list">
+        {active.map((entry, index) => {
+          const [lead, ...rest] = entry.questions;
+          return (
+            <li class="q-active-item" data-reveal>
+              <span class="q-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <div class="q-body">
+                <h3><a href={`/questions/${lead.id}/`}>{lead.data.title}</a></h3>
+                <p>{lead.data.summary}</p>
+                <p class="q-meta">
+                  <span class="q-status">{lead.data.status}</span>
+                  <span>{lead.data.domains.join(' · ')}</span>
+                  {lead.data.relatedInvestigations.map((id) => <a href={`/projects/${id}/`}>→ {investigationTitle(id)}</a>)}
+                </p>
+                {rest.length > 0 && (
+                  <>
+                    <p class="q-sub-label">Related questions</p>
+                    <ul class="q-parked-list q-group-list">
+                      {rest.map((question) => (
+                        <li>
+                          <a href={`/questions/${question.id}/`}>
+                            <span class="q-parked-title">{question.data.title}</span>
+                            <span class="q-parked-meta q-status">{question.data.status}</span>
+                            <span class="q-parked-arrow" aria-hidden="true">→</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+    {parked.length > 0 && (
+      <section class="shell q-parked" aria-labelledby="parked-heading">
+        <h2 class="q-section-label" id="parked-heading">Parked <small>not active right now, but I want to work on them</small></h2>
+        <ul class="q-parked-list">
+          {parked.map((question) => (
+            <li>
+              <a href={`/questions/${question.id}/`}>
+                <span class="q-parked-title">{question.data.title}</span>
+                <span class="q-parked-meta">{question.data.domains.join(' · ')}</span>
+                <span class="q-parked-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
   </main>
   <Footer />
 </Layout>

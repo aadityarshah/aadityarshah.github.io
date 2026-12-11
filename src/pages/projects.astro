@@ -9,13 +9,19 @@ const selectedInvestigations = allInvestigations.filter((item) => item.data.home
 const furtherInvestigations = allInvestigations.filter((item) => !item.data.homepageFeatured);
 ---
 
-<Layout title="Investigations — Things built to understand something" description="Research and engineering work framed by the questions that started it.">
+<Layout title="Projects — Aaditya Shah" description="Research and engineering work framed by the questions that started it.">
   <Header />
   <main id="main-content">
-    <header class="page-hero"><div class="shell"><p class="eyebrow">Research & engineering</p><h1>Projects & investigations.</h1><p>Research, software contributions, and systems built to understand an idea. Each project records my contribution, its current state, and the evidence behind it.</p></div></header>
+    <header class="page-hero"><div class="shell"><p class="eyebrow">Research & engineering</p><h1>Projects.</h1><p>Research, software contributions, and systems built to understand an idea. Each project records my contribution, its current state, and the evidence behind it.</p></div></header>
     <section class="page-body"><div class="shell">
       <div class="investigation-list"><p class="eyebrow">Selected work</p>{selectedInvestigations.map((investigation, index) => <InvestigationRow investigation={investigation} index={index} />)}</div>
-      {furtherInvestigations.length > 0 && <div class="investigation-list further-investigations"><p class="eyebrow">Further investigations</p>{furtherInvestigations.map((investigation, index) => <InvestigationRow investigation={investigation} index={selectedInvestigations.length + index} />)}</div>}
+      {furtherInvestigations.length > 0 && <div class="investigation-list further-investigations"><p class="eyebrow">Other projects</p><ul class="q-parked-list p-index">{furtherInvestigations.map((investigation) => (
+        <li><a href={`/projects/${investigation.id}/`}>
+          <span class="q-parked-title">{investigation.data.title}</span>
+          <span class="q-parked-meta">{investigation.data.context && <span>{investigation.data.context}</span>}<span class="p-status">{investigation.data.status.charAt(0).toUpperCase() + investigation.data.status.slice(1)}</span></span>
+          <span class="q-parked-arrow" aria-hidden="true">→</span>
+        </a></li>
+      ))}</ul></div>}
     </div></section>
   </main>
   <Footer />

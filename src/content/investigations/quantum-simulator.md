@@ -5,14 +5,14 @@ summary: "Building a simulator from scratch in C: complex arithmetic, single- an
 status: "in progress"
 category: "Systems"
 context: "C · Quantum computing"
-homepageFeatured: false
+homepageFeatured: true
 modes: ["Modelling", "Implementing", "Testing"]
-relatedQuestions: ["quantum-advantage"]
+relatedQuestions: []
 evidence:
   - label: "GitHub repository"
     url: "https://github.com/aadityarshah/quantum-simulator"
 evidenceSummary: "The repository contains source code, mathematical documentation, and tests for the implemented foundations. End-to-end circuit simulation remains in development."
-featuredOrder: 7
+featuredOrder: 2
 ---
 
 ## The question

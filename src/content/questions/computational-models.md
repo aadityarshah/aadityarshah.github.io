@@ -3,7 +3,8 @@ title: "What determines the power and speed of a computational model?"
 summary: "Which features of a model change what it can compute, and which change the resources it needs to do so?"
 status: "foundational reading"
 domains: ["Computational Complexity","Models of Computation"]
-featuredOrder: 5
+featuredOrder: 6
+group: "quantum-foundations"
 relatedInvestigations: []
 relatedPosts: []
 ---

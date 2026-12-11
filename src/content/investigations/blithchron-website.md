@@ -7,7 +7,7 @@ homepageSummary: "Adapted Bruno Simon's open-source work, made major architectur
 status: "live and evolving"
 category: "Product Engineering"
 context: "Web · Blithchron 2027"
-homepageFeatured: true
+homepageFeatured: false
 startDate: 2026-01-01
 startDateLabel: "2026"
 lastUpdated: 2026-11-07
@@ -25,7 +25,7 @@ currentBelief: "Building on open-source work does not remove the need for archit
 evidenceSummary: "I used Bruno Simon's open-source code as a foundation, made major architecture decisions while adapting it for Blithchron 2027, and published the site on 5 August 2026. It remains in production, with minor changes continuing until the festival is over."
 changedMind: "I initially described the work mainly as deploying a site based on an existing open-source project. That left out my architectural role: adapting a foundation still required major decisions about the structure of the site."
 openQuestions: []
-featuredOrder: 4
+featuredOrder: 5
 ---
 
 ## Starting from an open-source foundation

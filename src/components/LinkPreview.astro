@@ -169,7 +169,9 @@
   }
 
   function linkAt(target: EventTarget | null) {
-    return target instanceof Element ? target.closest<HTMLAnchorElement>('a[href]') : null;
+    // SVG anchors (e.g. the atlas graph) have no string `href`; previews are for HTML links only.
+    const link = target instanceof Element ? target.closest('a[href]') : null;
+    return link instanceof HTMLAnchorElement ? link : null;
   }
 
   function overCard(target: EventTarget | null) {

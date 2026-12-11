@@ -3,7 +3,8 @@ title: "Which kinds of problems could benefit from quantum computing?"
 summary: "If quantum computation offers an advantage, what features of a problem make that advantage possible, and how broadly does it apply?"
 status: "foundational reading"
 domains: ["Quantum Computing","Algorithms","Computational Complexity"]
-featuredOrder: 4
+featuredOrder: 2
+group: "quantum-foundations"
 relatedInvestigations: []
 relatedPosts: []
 ---

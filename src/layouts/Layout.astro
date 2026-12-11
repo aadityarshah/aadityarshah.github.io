@@ -28,8 +28,8 @@ const socialImage = new URL(image, Astro.site ?? Astro.url.origin);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#161d1a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef3fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1222" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href="/assets/favicon-cosmic-a.png" sizes="512x512" />
     <link rel="apple-touch-icon" href="/assets/favicon-cosmic-a.png" />
@@ -58,7 +58,7 @@ const socialImage = new URL(image, Astro.site ?? Astro.url.origin);
         document.documentElement.dataset.motionReady = 'true';
       }
       const initReveals = () => {
-        const items = Array.from(document.querySelectorAll('[data-reveal], main > .section, main > .page-hero, main > .detail-header, main > .detail-grid, main > .page-body, main > .cover-image'));
+        const items = Array.from(document.querySelectorAll('[data-reveal]'));
         items.forEach((item) => item.classList.add('motion-target'));
         if (!items.length) return;
         if (motionQuery.matches || !('IntersectionObserver' in window)) {

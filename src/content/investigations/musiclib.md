@@ -11,7 +11,7 @@ lastUpdated: 2026-08-09
 endDate: 2026-03-31
 modes: ["Prototyped", "Integrated", "Experimented", "Released"]
 relatedQuestions: []
-featuredOrder: 6
+featuredOrder: 7
 evidence:
   - label: "Play Store"
     url: "https://play.google.com/store/apps/details?id=com.musiclib"

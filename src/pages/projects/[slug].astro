@@ -4,14 +4,15 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import EnigmaReconstruction from '../../components/EnigmaReconstruction.astro';
-import { formatDate, getAtlasContent } from '../../lib/atlas';
+import Thread from '../../components/Thread.astro';
+import { entrySlug, formatDate, getAtlasContent } from '../../lib/atlas';
 
 export async function getStaticPaths() {
-  const { investigations, questions } = await getAtlasContent();
-  return investigations.map((investigation) => ({ params: { slug: investigation.id }, props: { investigation, questions: questions.filter((item) => investigation.data.relatedQuestions.includes(item.id)) } }));
+  const { investigations, questions, posts } = await getAtlasContent();
+  return investigations.map((investigation) => ({ params: { slug: investigation.id }, props: { investigation, posts: posts.filter((item) => item.data.relatedInvestigations.includes(investigation.id)), questions: questions.filter((item) => investigation.data.relatedQuestions.includes(item.id)) } }));
 }
-interface Props { investigation: CollectionEntry<'investigations'>; questions: CollectionEntry<'questions'>[]; }
-const { investigation, questions } = Astro.props;
+interface Props { investigation: CollectionEntry<'investigations'>; questions: CollectionEntry<'questions'>[]; posts: CollectionEntry<'posts'>[]; }
+const { investigation, questions, posts } = Astro.props;
 const { Content } = await render(investigation);
 ---
 
@@ -28,8 +29,23 @@ const { Content } = await render(investigation);
           {investigation.data.evidenceSummary && <div><p class="eyebrow">Evidence</p><p>{investigation.data.evidenceSummary}</p></div>}
           {investigation.data.changedMind && <div><p class="eyebrow">What changed my mind</p><p>{investigation.data.changedMind}</p></div>}
         </div>
+        {investigation.data.milestones.length > 0 && <p class="unfold-jump"><a href="#unfold-heading">How it unfolded <span aria-hidden="true">↓</span></a></p>}
         <Content />
         {investigation.id === 'enigma-cryptanalysis' && <EnigmaReconstruction />}
+        {investigation.data.milestones.length > 0 && (
+          <section class="unfold" aria-labelledby="unfold-heading">
+            <h2 id="unfold-heading">How it unfolded</h2>
+            <ol class="unfold-list">
+              {investigation.data.milestones.map((milestone) => (
+                <li class="unfold-item">
+                  <time datetime={milestone.date.toISOString()}>{milestone.dateLabel ?? formatDate(milestone.date, 'short')}</time>
+                  <strong>{milestone.label}</strong>
+                  <span>{milestone.summary}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
         {investigation.data.openQuestions.length > 0 && <section class="open-questions"><h2>What remains open</h2><ul>{investigation.data.openQuestions.map((item) => <li>{item}</li>)}</ul></section>}
         {investigation.data.nextExperiment && <div class="next-experiment"><p class="eyebrow">Next experiment</p><p>{investigation.data.nextExperiment}</p></div>}
       </article>
@@ -37,13 +53,17 @@ const { Content } = await render(investigation);
         {investigation.data.evidence.length > 0 && <div class="aside-block"><h2>Evidence</h2>{investigation.data.evidence.map((item) => <a href={item.url} target={item.url.startsWith('http') ? '_blank' : undefined} rel={item.url.startsWith('http') ? 'noopener noreferrer' : undefined}>{item.label} ↗</a>)}</div>}
         <div class="aside-block"><h2>State</h2><span class="status">{investigation.data.status}</span></div>
         {investigation.data.lastUpdated && <div class="aside-block"><h2>Last updated</h2><time class="meta" datetime={investigation.data.lastUpdated.toISOString()}>{formatDate(investigation.data.lastUpdated)}</time></div>}
-        {investigation.data.milestones.length > 0 && <div class="aside-block"><h2>Process trail</h2><ol class="milestone-list">{investigation.data.milestones.map((milestone) => <li><time class="meta" datetime={milestone.date.toISOString()}>{milestone.dateLabel ?? formatDate(milestone.date, 'short')}</time><strong>{milestone.label}</strong><span>{milestone.summary}</span></li>)}</ol></div>}
         {investigation.data.lastRevisited && <div class="aside-block"><h2>Last revisited</h2><time class="meta" datetime={investigation.data.lastRevisited.toISOString()}>{formatDate(investigation.data.lastRevisited)}</time>{investigation.data.revisitReason && <p>{investigation.data.revisitReason}</p>}</div>}
         {questions.length > 0 && <div class="aside-block"><h2>Related question</h2>{questions.map((question) => <a href={`/questions/${question.id}/`}>{question.data.title}</a>)}</div>}
 
-        <div class="aside-block"><a href="/projects">← All investigations</a></div>
+        <div class="aside-block"><a href="/projects">← All projects</a></div>
       </aside>
     </div>
+    <div class="shell"><Thread stages={[
+      { label: 'Questions', items: questions.map((item) => ({ title: item.data.title, href: `/questions/${item.id}/` })) },
+      { label: 'Investigation', items: [{ title: investigation.data.title, href: '', current: true }] },
+      { label: 'Writing', items: posts.map((item) => ({ title: item.data.title, href: `/posts/${entrySlug(item)}/` })) },
+    ]} /></div>
   </main>
   <Footer />
 </Layout>

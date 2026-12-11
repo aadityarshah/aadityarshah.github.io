@@ -15,7 +15,7 @@ endDate: 2026-02-28
 endDateLabel: "February 2026"
 modes: ["Joined", "Learned", "Built", "Shipped"]
 relatedQuestions: []
-featuredOrder: 5
+featuredOrder: 6
 evidence:
   - label: "Blithchron 2026 PWA"
     url: "https://blith-website-26.web.app/"

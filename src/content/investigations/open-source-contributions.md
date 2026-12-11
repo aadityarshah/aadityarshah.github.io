@@ -10,7 +10,7 @@ context: "Quantum Software · Qiskit and Cirq"
 lastUpdated: 2026-11-09
 homepageFeatured: true
 modes: ["Investigating", "Implementing", "Testing", "Reviewing"]
-relatedQuestions: ["quantum-advantage"]
+relatedQuestions: []
 evidence:
   - label: "Merged Qiskit PR #17259"
     url: "https://github.com/Qiskit/qiskit/pull/17259"

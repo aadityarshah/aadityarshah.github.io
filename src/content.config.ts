@@ -18,6 +18,7 @@ const questions = defineCollection({
     started: z.date().optional(),
     archived: z.boolean().default(false),
     featuredOrder: z.number().int().positive(),
+    group: z.string().optional(),
     relatedInvestigations: z.array(z.string()).default([]),
     relatedPosts: z.array(z.string()).default([]),
   }),

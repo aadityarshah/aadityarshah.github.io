@@ -6,7 +6,7 @@ homepageSummary: "Implemented four levels of a C99 allocator for simulated 64 KB
 status: "complete"
 category: "Systems"
 context: "C · HackRush 2026"
-homepageFeatured: true
+homepageFeatured: false
 modes: ["Allocation", "Fragmentation control", "Task quotas", "Compaction"]
 relatedQuestions: []
 evidence:
@@ -14,7 +14,7 @@ evidence:
     url: "https://github.com/aadityarshah/hackrush26-embedded-memory-manager"
 milestones: []
 openQuestions: []
-featuredOrder: 2
+featuredOrder: 4
 ---
 
 ## The system

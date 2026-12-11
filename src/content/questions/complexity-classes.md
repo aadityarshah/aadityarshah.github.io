@@ -3,7 +3,8 @@ title: "How do P, NP, and BQP relate to one another?"
 summary: "I know the informal definitions of these classes. I want to understand how they are related and which relationships are known."
 status: "foundational reading"
 domains: ["Computational Complexity","Quantum Computing"]
-featuredOrder: 3
+featuredOrder: 5
+group: "quantum-foundations"
 relatedInvestigations: []
 relatedPosts: []
 ---

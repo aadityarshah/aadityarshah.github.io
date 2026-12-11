@@ -7,6 +7,33 @@ export type AtlasContent = {
   trail: CollectionEntry<'trail'>[];
 };
 
+// How many entries count as "active now"; the rest are parked. Entries follow questions' featuredOrder.
+export const ACTIVE_ENTRY_COUNT = 3;
+
+export type QuestionEntry = {
+  key: string;
+  /** The first question leads (lowest featuredOrder); any others are shown beneath it as its prerequisites. */
+  questions: CollectionEntry<'questions'>[];
+};
+
+/** Questions sharing a `group` merge into one entry, placed where the group's first question sits. */
+export function questionEntries(questions: CollectionEntry<'questions'>[]): QuestionEntry[] {
+  const entries: QuestionEntry[] = [];
+  for (const question of questions) {
+    const group = question.data.group;
+    const key = group ? `group:${group}` : question.id;
+    const existing = group ? entries.find((entry) => entry.key === key) : undefined;
+    if (existing) existing.questions.push(question);
+    else entries.push({ key, questions: [question] });
+  }
+  return entries;
+}
+
+/** Ids of questions inside an active entry. */
+export function activeQuestionIds(questions: CollectionEntry<'questions'>[]): Set<string> {
+  return new Set(questionEntries(questions).slice(0, ACTIVE_ENTRY_COUNT).flatMap((entry) => entry.questions.map((q) => q.id)));
+}
+
 export function entrySlug(entry: { id: string; data: { slug?: string } }): string {
   return entry.data.slug ?? entry.id.replace(/\.md$/, '');
 }

@@ -1,0 +1,29 @@
+---
+// A drawn path through related material: question → investigation → post.
+// Stages with no items are skipped; renders nothing unless something besides the current page is linked.
+interface Item { title: string; href: string; current?: boolean }
+interface Stage { label: string; items: Item[] }
+interface Props { stages: Stage[] }
+const stages = Astro.props.stages.filter((stage) => stage.items.length > 0);
+const hasLinks = stages.some((stage) => stage.items.some((item) => !item.current));
+---
+{hasLinks && (
+  <nav class="thread" aria-label="Continue the thread">
+    <p class="eyebrow">Continue the thread</p>
+    <ol class="thread-stages">
+      {stages.map((stage) => (
+        <li class="thread-stage" data-current={stage.items.some((item) => item.current) ? 'true' : undefined}>
+          <span class="thread-node" aria-hidden="true"></span>
+          <span class="thread-label">{stage.label}</span>
+          <ul>
+            {stage.items.map((item) => (
+              <li>{item.current
+                ? <span class="thread-here" aria-current="page">{item.title}</span>
+                : <a href={item.href}>{item.title}</a>}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
