@@ -281,12 +281,19 @@
     }, event ? 180 : 0);
   }
 
+  // Tap-to-preview is for touch only: mouse and keyboard already preview on hover and focus,
+  // so their clicks should follow the link.
+  let lastPointerType = '';
+  document.addEventListener('pointerdown', (event) => { lastPointerType = event.pointerType; }, { capture: true });
+
   document.addEventListener('click', (event) => {
     if (event.target instanceof Element && event.target.closest('.preview-action')) return;
     const link = linkAt(event.target);
     if (!link) return;
     const target = previewTarget(link);
     if (!target || !event.isTrusted) return;
+    const pointerType = (event as PointerEvent).pointerType || (event.detail === 0 ? '' : lastPointerType);
+    if (pointerType !== 'touch') return;
     if (touchOpenedLink === link && active === link) {
       hide();
       return;

@@ -1,4 +1,10 @@
 ---
+/*
+ * compact: the static rotor schematic on the homepage.
+ * Otherwise: renders nothing visible; it loads the in-page interactives
+ * (<enigma-twist>, <enigma-right-twist>, <enigma-symmetry>) that the
+ * investigation's markdown places where each idea is explained.
+ */
 interface Props { compact?: boolean; }
 const { compact = false } = Astro.props;
 const contacts = Array.from({ length: 26 }, (_, i) => {
@@ -6,21 +12,22 @@ const contacts = Array.from({ length: 26 }, (_, i) => {
   return { x: Math.cos(angle) * 43, y: Math.sin(angle) * 43 };
 });
 const rotors = [
-  { name: 'L', position: 'Left rotor', state: 'To recover', x: 65 },
-  { name: 'M', position: 'Middle rotor', state: 'Twist unknown', x: 195 },
-  { name: 'N', position: 'Right rotor', state: 'Known exactly', x: 325 },
+  { name: 'L', position: 'Left rotor', state: 'Shifts with M', x: 65 },
+  { name: 'M', position: 'Middle rotor', state: 'Twist s free', x: 195 },
+  { name: 'N', position: 'Right rotor', state: 'Recovered exactly', x: 325 },
 ];
 ---
 
-<enigma-reconstruction data-view="wiring" class:list={[{ compact }]}>
+{compact && (
+<enigma-reconstruction class="compact">
   <figure>
     <header>
       <h4>Inside the Enigma</h4>
-      <p>{compact ? 'Three wired rotors scramble each letter. My research asks what intercepted messages reveal about their wiring.' : 'Its rotors connect 26 letter contacts through scrambled wiring. Can intercepted messages reveal those hidden connections?'}</p>
+      <p>Three wired rotors scramble each letter. Two months of intercepts recover them only up to one shared shift.</p>
     </header>
-    <svg viewBox={compact ? '0 0 390 158' : '0 0 390 195'} role="img" aria-labelledby="enigma-rotors-title enigma-rotors-desc">
+    <svg viewBox="0 0 390 158" role="img" aria-labelledby="enigma-rotors-title enigma-rotors-desc">
       <title id="enigma-rotors-title">Three rotors in an Enigma reconstruction</title>
-      <desc id="enigma-rotors-desc">In this research example, right rotor N is known exactly, middle rotor M is known only up to twist, and left rotor L is being recovered. The circles represent rotor contacts. The drawn wires are illustrative.</desc>
+      <desc id="enigma-rotors-desc">With two months of data, the right rotor N is recovered exactly, while the middle rotor M and left rotor L remain tied together by one undetermined shift. The drawn wires are illustrative.</desc>
       {rotors.map(rotor => <g class="rotor" data-rotor={rotor.name} transform={`translate(${rotor.x} 76)`}>
         <text class="position" y="-64" text-anchor="middle">{rotor.position}</text>
         <circle class="rim" r="52" />
@@ -34,56 +41,200 @@ const rotors = [
         <text class="rotor-name" y="6" text-anchor="middle">{rotor.name}</text>
         <text class="rotor-state" y="76" text-anchor="middle">{rotor.state}</text>
       </g>)}
-      {!compact && <><path class="spin-link" d="M 195 164 Q 130 195 65 164" />
-      <text class="link-label" x="130" y="194" text-anchor="middle">Changes L’s candidate family</text></>}
     </svg>
-    {!compact && <><div class="views" role="group" aria-label="Explore the rotor reconstruction" hidden>
-      <button type="button" data-view="wiring" aria-pressed="true">The wiring</button>
-      <button type="button" data-view="twist" aria-pressed="false">Twist</button>
-      <button type="button" data-view="spin" aria-pressed="false">Spin</button>
-    </div>
-    <div class="explanation" aria-live="polite" aria-atomic="true">
-      <h5 data-title>Recovering the left rotor</h5>
-      <p data-explanation>In this example, the right rotor is known exactly. The middle rotor’s wiring is known only up to a shift. I’m trying to reconstruct the left rotor, but that remaining uncertainty matters.</p>
-    </div></>}
-    <figcaption>{compact ? <>One tested reconstruction, with illustrative wiring. <a href="/projects/enigma-cryptanalysis/#rotor-reconstruction">Explore twist and spin</a></> : <>A schematic of the tested rotor order. The wires are illustrative. <a href="#a-representative-example-lmnlmnlmn-and-nlmnlmnlm">Follow the reconstruction</a></>}</figcaption>
+    <figcaption>Illustrative wiring. <a href="/projects/enigma-cryptanalysis/#two-months-are-never-enough">Try to tell 26 different machines apart</a></figcaption>
   </figure>
 </enigma-reconstruction>
+)}
 
 <script>
-  const explanations = {
-    wiring: {
-      title: 'Recovering the left rotor',
-      text: 'In this example, the right rotor is known exactly. The middle rotor’s wiring is known only up to a shift. I’m trying to reconstruct the left rotor, but that remaining uncertainty matters.',
-    },
-    twist: {
-      title: 'Twist belongs to the rotor being recovered',
-      text: 'The reconstruction can leave 26 shifted versions of the left rotor’s wiring. This is its twist ambiguity: recovering a family of wirings does not yet tell us which shift is the actual one.',
-    },
-    spin: {
-      title: 'Spin comes from another unresolved rotor',
-      text: 'The middle rotor still has an unknown twist. Each choice can change the family recovered for the left rotor. That extra freedom is what we call spin. Fixing it still leaves the left rotor’s own twist to resolve.',
-    },
+  const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  type Perm = number[];
+  const perm = (s: string): Perm => [...s].map(c => ALPHA.indexOf(c));
+  // Words are read left to right, as in the paper: (pq)(i) = q(p(i)).
+  const mul = (...ps: Perm[]): Perm => ps.reduce((p, q) => p.map(i => q[i]));
+  const inv = (p: Perm): Perm => { const r: Perm = []; p.forEach((v, i) => { r[v] = i; }); return r; };
+  const P = (k: number): Perm => Array.from({ length: 26 }, (_, i) => (((i + k) % 26) + 26) % 26);
+  const same = (p: Perm, q: Perm) => p.every((v, i) => v === q[i]);
+  const plugboard = (pairs: string[]): Perm => {
+    const s = Array.from({ length: 26 }, (_, i) => i);
+    for (const [a, b] of pairs) { s[ALPHA.indexOf(a)] = ALPHA.indexOf(b); s[ALPHA.indexOf(b)] = ALPHA.indexOf(a); }
+    return s;
   };
-  class EnigmaReconstruction extends HTMLElement {
+
+  // Real Enigma I wirings: rotors I, II, III and reflector B.
+  const REAL = {
+    L: perm('EKMFLGDQVZNTOWYHXUSPAIBRCJ'),
+    M: perm('AJDKSIRUXBLHWTMCQGZNPYFVOE'),
+    N: perm('BDFHJLCPRTXVNYEIWGAKMQSOUZ'),
+    R: perm('YRUHQSLDPXNGOKMIEBFZCWVJAT'),
+  };
+  type Machine = typeof REAL;
+  type Key = keyof Machine;
+  type Day = { z: number; y: number; x: number; S: Perm };
+
+  /** Involution at settings (z, y, x) for rotor order [left, middle, right]: X⁻¹ R X. */
+  const involution = (w: Machine, order: Key[], d: Day, i = 0) => {
+    const [left, middle, right] = order.map(k => w[k]);
+    const x = d.x + i;
+    const X = mul(P(-d.z), left, P(d.z), P(-d.y), middle, P(d.y), P(-x), right, P(x), d.S);
+    return mul(inv(X), w.R, X);
+  };
+
+  // Shared markup helpers.
+  const head = `<div class="ew-row ew-head" aria-hidden="true"><span class="ew-label"></span><span class="ew-cells">${[...ALPHA].map(l => `<span>${l}</span>`).join('')}</span></div>`;
+  const row = (key: string, label: string, note: string) =>
+    `<div class="ew-row" data-row="${key}"><span class="ew-label"><span>${label}</span><small>${note}</small></span><span class="ew-cells" role="img">${'<span></span>'.repeat(26)}</span></div>`;
+  const slider = (key: string, label: string, max = 25) =>
+    `<label class="ew-slider"><span>${label} = <output data-out="${key}">0</output></span><input type="range" min="0" max="${max}" value="0" data-slider="${key}" /></label>`;
+  /** Writes p into a row; `mark(i)` decides which cells are highlighted. */
+  const fill = (host: HTMLElement, key: string, p: Perm, mark: (i: number) => boolean) => {
+    const r = host.querySelector<HTMLElement>(`[data-row="${key}"]`)!;
+    r.querySelectorAll<HTMLElement>('.ew-cells > span').forEach((c, i) => { c.textContent = ALPHA[p[i]]; c.classList.toggle('on', mark(i)); });
+    r.querySelector('.ew-cells')!.setAttribute('aria-label', p.map(v => ALPHA[v]).join(''));
+  };
+  const setNote = (host: HTMLElement, key: string, text: string) => { host.querySelector(`[data-row="${key}"] small`)!.textContent = text; };
+
+  abstract class Widget extends HTMLElement {
+    abstract markup(): string;
+    abstract update(values: Record<string, number>): void;
     connectedCallback() {
       if (this.dataset.ready) return;
       this.dataset.ready = 'true';
-      const controls = this.querySelector<HTMLElement>('.views');
-      if (!controls) return;
-      controls.hidden = false;
-      controls.addEventListener('click', event => {
-        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-view]');
-        if (!button) return;
-        const view = button.dataset.view as keyof typeof explanations;
-        this.dataset.view = view;
-        controls.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-        this.querySelector('[data-title]')!.textContent = explanations[view].title;
-        this.querySelector('[data-explanation]')!.textContent = explanations[view].text;
+      this.classList.add('ew');
+      this.innerHTML = this.markup();
+      const inputs = [...this.querySelectorAll<HTMLInputElement>('[data-slider]')];
+      const run = () => {
+        const values = Object.fromEntries(inputs.map(i => [i.dataset.slider!, Number(i.value)]));
+        inputs.forEach(i => { this.querySelector<HTMLOutputElement>(`[data-out="${i.dataset.slider}"]`)!.value = i.value; });
+        this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === inputs.map(i => i.value).join(','))));
+        this.update(values);
+      };
+      inputs.forEach(i => i.addEventListener('input', run));
+      this.addEventListener('click', e => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-preset]');
+        if (!b) return;
+        b.dataset.preset!.split(',').forEach((v, k) => { inputs[k].value = v; });
+        run();
       });
+      run();
     }
   }
-  if (!customElements.get('enigma-reconstruction')) customElements.define('enigma-reconstruction', EnigmaReconstruction);
+
+  /* 1 · Twist: shifting a wiring leaves κ = U⁻¹PU unchanged. */
+  class EnigmaTwist extends Widget {
+    kappa = mul(inv(REAL.N), P(1), REAL.N);
+    markup() {
+      return `<p class="ew-lead">Rotate the wiring by <var>t</var>. Every contact changes, but <var>κ</var>, the only thing the equations reveal, stays the same.</p>
+        <div class="ew-controls">${slider('t', '<var>t</var>')}</div>
+        <div class="ew-table">${head}${row('U', '<var>U</var> = <var>P</var><sup><var>t</var></sup><var>U</var><sub>0</sub>', 'the wiring')}${row('K', '<var>κ</var> = <var>U</var><sup>−1</sup><var>PU</var>', 'what is seen')}</div>
+        <p class="ew-status" data-status aria-live="polite"></p>`;
+    }
+    update({ t }: Record<string, number>) {
+      const U = mul(P(t), REAL.N);
+      const k = mul(inv(U), P(1), U);
+      fill(this, 'U', U, i => U[i] !== REAL.N[i]);
+      fill(this, 'K', k, () => false);
+      this.querySelector('[data-status]')!.innerHTML = t === 0
+        ? 'Move the slider. All 26 rotations give the same <var>κ</var>, so the equations alone cannot choose between them.'
+        : `<strong>${26} of 26</strong> contacts rewired · <var>κ</var> ${same(k, this.kappa) ? 'unchanged' : 'changed'}`;
+    }
+  }
+
+  /* 2 · Right twist recovery: only the true r makes two days with equal z agree. */
+  class EnigmaRightTwist extends Widget {
+    rTrue = 9; sTrue = 4;
+    N0 = mul(P(-this.rTrue), REAL.N);
+    M0 = mul(P(-this.sTrue), REAL.M);
+    days: Day[] = [
+      { z: 5, y: 3, x: 17, S: plugboard(['AQ', 'BX', 'CE', 'DT', 'GK', 'MW']) },
+      { z: 5, y: 20, x: 8, S: plugboard(['AR', 'CH', 'FL', 'JV', 'NS', 'OU']) },
+    ];
+    A = this.days.map(d => involution(REAL, ['L', 'M', 'N'], d));
+    B(k: number, r: number) {
+      const d = this.days[k];
+      const Y = mul(P(d.z), P(-d.y), this.M0, P(d.y), P(-d.x), P(r), this.N0, P(d.x), d.S);
+      return mul(Y, this.A[k], inv(Y));
+    }
+    markup() {
+      return `<p class="ew-lead">Two days share the left setting <var>z</var>. Guess the right rotor's twist <var>r</var> and peel off everything known. Only the true twist leaves the same permutation on both days.</p>
+        <div class="ew-controls">${slider('r', 'guess <var>r</var>')}</div>
+        <div class="ew-table">${head}${row('B1', '<var>B</var><sub>1</sub>(<var>r</var>)', 'day 1')}${row('B2', '<var>B</var><sub>2</sub>(<var>r</var>)', 'day 2')}</div>
+        <p class="ew-status" data-status aria-live="polite"></p>`;
+    }
+    update({ r }: Record<string, number>) {
+      const b1 = this.B(0, r), b2 = this.B(1, r);
+      const agree = b1.filter((v, i) => v === b2[i]).length;
+      fill(this, 'B1', b1, i => b1[i] === b2[i]);
+      fill(this, 'B2', b2, i => b1[i] === b2[i]);
+      this.querySelector('[data-status]')!.innerHTML = agree === 26
+        ? `<strong>All 26 letters agree.</strong> <var>r</var> = ${r} is the twist of <var>N</var>.`
+        : `Agree on ${agree} of 26 letters: <var>r</var> = ${r} is ruled out.`;
+    }
+  }
+
+  /* 3 · Symmetry: relabelled machines that two months cannot distinguish. */
+  class EnigmaSymmetry extends Widget {
+    orders: Record<string, Key[]> = { sep: ['L', 'M', 'N'], oct: ['N', 'L', 'M'], third: ['M', 'L', 'N'] };
+    days: Day[];
+    real: Record<string, Perm[]>;
+    constructor() {
+      super();
+      let seed = 7;
+      const rnd = (n: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+      this.days = Array.from({ length: 8 }, () => {
+        const idx = Array.from({ length: 26 }, (_, i) => i);
+        for (let i = 25; i > 0; i--) { const j = rnd(i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+        const pairs = Array.from({ length: 6 }, (_, k) => ALPHA[idx[2 * k]] + ALPHA[idx[2 * k + 1]]);
+        return { z: rnd(26), y: rnd(26), x: rnd(26), S: plugboard(pairs) };
+      });
+      this.real = Object.fromEntries(Object.entries(this.orders).map(([k, o]) => [k, this.indicators(REAL, o)]));
+    }
+    indicators(w: Machine, order: Key[]) { return this.days.flatMap(d => [1, 2, 3, 4, 5, 6].map(i => involution(w, order, d, i))); }
+    markup() {
+      return `<p class="ew-lead">Each setting of the sliders builds a <em>different</em> machine. Which intercepts can tell it apart from the real one?</p>
+        <div class="ew-controls three">${slider('a', '<var>a</var>')}${slider('b', '<var>b</var>')}${slider('c', '<var>c</var>')}</div>
+        <div class="ew-presets" role="group" aria-label="Examples"><button type="button" data-preset="0,0,0">Real machine</button><button type="button" data-preset="0,7,0">Shift <var>M</var> by 7</button><button type="button" data-preset="3,0,0">Shift <var>N</var> by 3</button></div>
+        <div class="ew-table">${head}${row('N', '<var>N</var>', '')}${row('M', '<var>M</var>', '')}${row('L', '<var>L</var>', '')}${row('R', '<var>R</var>', '')}</div>
+        <table class="ew-evidence"><thead><tr><th>Intercepts</th><th>This machine</th><th>Machines that fit</th></tr></thead><tbody>
+          <tr data-ev="sep"><th>September <span class="meta">(L, M, N)</span></th><td data-mark></td><td>17,576</td></tr>
+          <tr data-ev="oct"><th>+ October <span class="meta">(N, L, M)</span></th><td data-mark></td><td>26</td></tr>
+          <tr data-ev="third"><th>+ a third order <span class="meta">(M, L, N)</span></th><td data-mark></td><td>1</td></tr>
+        </tbody></table>
+        <p class="ew-status" data-status aria-live="polite"></p>
+        <p class="ew-note">Real Enigma I wirings, eight simulated days per month. “Machines that fit” counts all 26³ settings of <var>a</var>, <var>b</var>, <var>c</var> by brute force.</p>`;
+    }
+    update({ a, b, c }: Record<string, number>) {
+      const w: Machine = { N: mul(P(a), REAL.N), M: mul(P(b), REAL.M, P(-a)), L: mul(P(-c), REAL.L, P(-b)), R: mul(P(-c), REAL.R, P(c)) };
+      let changed = false;
+      (['N', 'M', 'L', 'R'] as Key[]).forEach(k => {
+        const diff = w[k].filter((v, i) => v !== REAL[k][i]).length;
+        if (diff) changed = true;
+        fill(this, k, w[k], i => w[k][i] !== REAL[k][i]);
+        setNote(this, k, diff ? `${diff} changed` : 'real');
+      });
+      let fits = true;
+      const result: Record<string, boolean> = {};
+      for (const key of Object.keys(this.orders)) {
+        const mine = this.indicators(w, this.orders[key]);
+        fits = fits && mine.every((p, i) => same(p, this.real[key][i]));
+        result[key] = fits;
+        const tr = this.querySelector<HTMLElement>(`[data-ev="${key}"]`)!;
+        tr.dataset.state = fits ? 'fit' : 'out';
+        tr.querySelector('[data-mark]')!.textContent = fits ? '✓ fits' : '✕ ruled out';
+      }
+      this.querySelector('[data-status]')!.textContent = !changed
+        ? 'This is the real machine. Try “Shift M by 7”.'
+        : result.oct ? 'A different machine that matches both months exactly. Only a third rotor order exposes it.'
+        : result.sep ? 'September cannot see this change. October rules it out.'
+        : 'The intercepts rule this machine out.';
+    }
+  }
+
+  const define = (name: string, ctor: CustomElementConstructor) => { if (!customElements.get(name)) customElements.define(name, ctor); };
+  define('enigma-twist', EnigmaTwist);
+  define('enigma-right-twist', EnigmaRightTwist);
+  define('enigma-symmetry', EnigmaSymmetry);
 </script>
 
 <style>
@@ -91,8 +242,9 @@ const rotors = [
   figure { margin: 0; padding: 1.5rem; border: 1px solid var(--line); background: var(--paper-deep); }
   h4 { font-family: var(--display); font-size: 1.7rem; line-height: 1.2; font-weight: 470; margin: 0 0 .6rem; }
   header p { color: var(--ink-soft); font-size: .86rem; line-height: 1.6; margin: 0; }
-  svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 1.5rem auto 1rem; overflow: visible; }
-  .compact svg { max-width: 390px; margin-block: 1.25rem; }
+  figcaption { border-top: 1px solid var(--line); padding-top: .8rem; font-size: .72rem; line-height: 1.6; color: var(--ink-soft); }
+  figcaption a { color: var(--blue); text-underline-offset: .2em; }
+  svg { display: block; width: 100%; max-width: 390px; height: auto; margin: 1.25rem auto 1rem; overflow: visible; }
   .rim { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
   .contacts { fill: var(--ink-soft); }
   .wires { fill: none; stroke: var(--ink-soft); stroke-width: 1; opacity: .35; }
@@ -100,24 +252,50 @@ const rotors = [
   .rotor-name { fill: var(--ink); font-family: var(--display); font-size: 20px; }
   .position { fill: var(--ink); font-family: var(--sans); font-size: 12px; }
   .rotor-state { fill: var(--ink-soft); font-family: var(--sans); font-size: 11px; }
-  .spin-link { fill: none; stroke: var(--blue); stroke-width: 1.5; stroke-dasharray: 3 4; }
-  .link-label { fill: var(--blue); font-family: var(--sans); font-size: 10px; }
-  .spin-link, .link-label { opacity: 0; }
-  [data-view='wiring'] [data-rotor='L'] .wires { stroke: var(--blue); opacity: .8; }
-  [data-view='twist'] [data-rotor='L'] .rim,
-  [data-view='spin'] [data-rotor='M'] .rim { stroke: var(--blue); stroke-width: 3; stroke-dasharray: 5 3; }
-  [data-view='spin'] [data-rotor='L'] .rim { stroke: var(--blue); }
-  [data-view='spin'] .spin-link, [data-view='spin'] .link-label { opacity: 1; }
-  .views { display: flex; border-bottom: 1px solid var(--line-strong); gap: 1.25rem; }
-  .views[hidden] { display: none; }
-  button { appearance: none; font: inherit; font-size: .85rem; color: var(--ink-soft); background: none; border: 0; border-bottom: 2px solid transparent; padding: .65rem 0; min-height: 44px; cursor: pointer; }
-  button[aria-pressed='true'] { color: var(--blue); border-bottom-color: var(--blue); }
-  button:hover { color: var(--ink); }
-  button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-  .explanation { padding-block: 1rem; }
-  h5 { font: 500 .9rem/1.5 var(--sans); margin: 0 0 .45rem; color: var(--ink); }
-  .explanation p { font-size: .84rem; line-height: 1.65; color: var(--ink-soft); margin: 0; }
-  figcaption { border-top: 1px solid var(--line); padding-top: .8rem; font-size: .72rem; line-height: 1.6; color: var(--ink-soft); }
-  figcaption a { color: var(--blue); text-underline-offset: .2em; }
+  [data-rotor='N'] .wires { stroke: var(--blue); opacity: .8; }
+  [data-rotor='M'] .rim, [data-rotor='L'] .rim { stroke: var(--blue); stroke-dasharray: 5 3; }
   @media (max-width: 520px) { figure { padding: 1rem; } }
+</style>
+
+<style is:global>
+  .ew { display: block; margin: 1.75rem 0; padding: 1.1rem 1.25rem 1rem; border: 1px solid var(--line); background: var(--paper-deep); }
+  .ew::before { content: 'Try it'; display: block; font-family: var(--mono, ui-monospace, monospace); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin-bottom: .45rem; }
+  .ew p { margin: 0; }
+  .ew .ew-lead { font-size: .9rem; line-height: 1.55; color: var(--ink); }
+  .ew var { font-family: var(--display); font-style: italic; }
+  .ew-controls { display: grid; gap: .9rem; margin-top: .8rem; }
+  .ew-controls.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ew-slider { display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; gap: .6rem; font-size: .85rem; }
+  .three .ew-slider { grid-template-columns: 2.8rem 1fr; }
+  .ew-slider output { font-variant-numeric: tabular-nums; }
+  .ew-slider input { width: 100%; accent-color: var(--blue); min-height: 28px; margin: 0; }
+  .ew-presets { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+  .ew-presets button { appearance: none; font: inherit; font-size: .76rem; color: var(--ink-soft); background: none; border: 1px solid var(--line-strong); padding: .3rem .65rem; min-height: 32px; cursor: pointer; }
+  .ew-presets button:hover { color: var(--ink); }
+  .ew-presets button[aria-pressed='true'] { color: var(--blue); border-color: var(--blue); }
+  .ew-presets button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .ew-table { margin-top: .8rem; overflow-x: auto; font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace; font-size: .72rem; }
+  .ew-row { display: grid; grid-template-columns: 6.6rem auto; align-items: center; gap: .4rem; padding-block: .15rem; min-width: 30rem; }
+  .ew-head { color: var(--ink-soft); opacity: .7; border-bottom: 1px solid var(--line); }
+  .ew-cells { display: grid; grid-template-columns: repeat(26, minmax(.85rem, 1fr)); text-align: center; }
+  .ew-cells span { line-height: 1.65; }
+  .ew-cells span.on { color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, transparent); font-weight: 600; }
+  .ew-label { font-family: var(--sans); display: flex; flex-direction: column; line-height: 1.2; font-size: .82rem; }
+  .ew-label small { font-size: .64rem; color: var(--ink-soft); }
+  .ew-label sup, .ew-label sub { font-size: .65em; }
+  .ew-status { margin-top: .7rem !important; font-size: .82rem; line-height: 1.5; color: var(--ink-soft); min-height: 1.5em; }
+  .ew-status strong { color: var(--blue); font-weight: 600; }
+  .ew .ew-evidence { display: table; width: 100%; border-collapse: collapse; margin: .9rem 0 0; font-size: .8rem; }
+  .ew .ew-evidence tr th, .ew .ew-evidence tr td { min-width: 0; background: none; color: var(--ink); text-align: left; padding: .4rem .5rem .4rem 0; border: 0; border-top: 1px solid var(--line); font-weight: 400; vertical-align: baseline; }
+  .ew .ew-evidence thead tr th { font-size: .66rem; color: var(--ink-soft); border-top: 0; }
+  .ew .ew-evidence td:last-child, .ew .ew-evidence thead th:last-child { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+  .ew .ew-evidence td:last-child { font-family: var(--display); font-size: .95rem; }
+  .ew-evidence .meta { margin-left: .3rem; }
+  .ew .ew-evidence [data-state='fit'] [data-mark] { color: var(--blue); }
+  .ew-evidence [data-state='out'] [data-mark] { color: var(--ink-soft); }
+  .ew-note { margin-top: .6rem !important; font-size: .68rem; line-height: 1.5; color: var(--ink-soft); }
+  @media (max-width: 620px) {
+    .ew { padding: .9rem; }
+    .ew-controls.three { grid-template-columns: 1fr; }
+  }
 </style>
