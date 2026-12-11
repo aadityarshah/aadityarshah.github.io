@@ -796,3 +796,14 @@ p, li, blockquote { text-wrap: pretty; }
 :root { --amber: #a85a08; }
 html.dark { --amber: #f2b45a; }
 .research-feature .work-state { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
+
+/* About on phones: one readable column, facts as a compact panel above it */
+@media (max-width: 900px) {
+  .about-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .about-facts { grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem; }
+  .about-facts > div:nth-child(n+3) { grid-column: 1 / -1; }
+  .about-facts dd { font-size: .92rem; }
+}
+@media (max-width: 420px) {
+  .about-facts { grid-template-columns: minmax(0, 1fr); }
+}
