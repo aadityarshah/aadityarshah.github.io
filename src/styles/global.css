@@ -761,3 +761,38 @@ p, li, blockquote { text-wrap: pretty; }
 .unfold-jump a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line-strong); padding-bottom: .1rem; }
 .unfold-jump a:hover { color: var(--accent); border-color: var(--accent); }
 #unfold-heading { scroll-margin-top: 6rem; }
+
+/* Home hero: a dark band with a quiet interference field behind the text */
+.home-hero { position: relative; isolation: isolate; background: radial-gradient(120% 140% at 80% 0%, #12244a 0%, #0a1426 55%, #070d1a 100%); color: #eaf1ff; border-bottom: 1px solid rgb(130 170 255 / 18%); }
+.home-hero .introduction { position: relative; z-index: 1; padding-block: clamp(4.5rem, 9vw, 8rem) clamp(3rem, 6vw, 5.5rem); }
+.home-hero h1 { color: #f4f8ff; }
+.home-hero .intro-line { color: #c9d8f5; max-width: 26ch; }
+.home-hero .intro-bio p { color: #b8c8e6; }
+.home-hero .intro-links a { color: #9cc3ff; }
+.home-hero .intro-links a:hover { color: #fff; }
+
+.about-copy .about-sub { margin: 2.4rem 0 .6rem; font-family: var(--mono); font-size: .74rem; font-weight: 400; letter-spacing: .02em; color: var(--muted); }
+.about-aside a { color: var(--ink); }
+.about-aside a:hover { color: var(--accent); }
+.about-aside p:not(.eyebrow) { line-height: 1.6; }
+
+
+.home-hero .introduction { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; padding-block: clamp(3.5rem, 6vw, 5.5rem); }
+.home-hero .intro-line { max-width: 24ch; margin-bottom: 1.6rem; }
+.home-hero .intro-bio { max-width: 34rem; }
+@media (max-width: 900px) { .home-hero .introduction { grid-template-columns: 1fr; } .home-hero complexity-map { margin-top: 1rem; } }
+.about-aside { position: sticky; top: 6.5rem; align-self: start; }
+@media (max-width: 900px) { .about-aside { position: static; } }
+
+.about-grid { gap: clamp(2.5rem, 5vw, 4.5rem); grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr); }
+.about-facts { margin: 0; display: grid; gap: 1.6rem; }
+.about-facts > div { padding-top: .9rem; border-top: 1px solid var(--line); }
+.about-facts dt { margin-bottom: .45rem; font-family: var(--mono); font-size: .7rem; letter-spacing: .02em; color: var(--muted); }
+.about-facts dd { margin: 0; display: grid; gap: .55rem; font-size: .98rem; line-height: 1.5; color: var(--ink-soft); }
+.about-facts dd a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.about-facts dd a:hover { color: var(--accent); }
+
+/* One warm accent: BQP in the hero map, and "ongoing" work */
+:root { --amber: #a85a08; }
+html.dark { --amber: #f2b45a; }
+.research-feature .work-state { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }

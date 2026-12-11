@@ -1,0 +1,240 @@
+---
+/**
+ * The hero figure: where a quantum computer (BQP) sits among classical classes.
+ * Solid outlines are proved containments; dashed, drifting outlines mark where the relation is open.
+ */
+const ellipse = (cx: number, cy: number, rx: number, ry: number) =>
+  `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+const NP = { cx: 200, cy: 215, rx: 120, ry: 95 };
+const BQP = { cx: 320, cy: 200, rx: 120, ry: 95 };
+const outside = (e: typeof NP) => `M-10 -10H530V410H-10Z${ellipse(e.cx, e.cy, e.rx, e.ry)}`;
+---
+<complexity-map class="map">
+  <svg viewBox="0 0 520 400" role="img" aria-label="Diagram of the complexity classes P, NP, BQP and PSPACE. P sits inside the overlap of NP and BQP, and both sit inside PSPACE. How NP and BQP compare is an open question.">
+    <defs>
+      <clipPath id="out-np" clip-rule="evenodd"><path clip-rule="evenodd" d={outside(NP)} /></clipPath>
+      <clipPath id="out-bqp" clip-rule="evenodd"><path clip-rule="evenodd" d={outside(BQP)} /></clipPath>
+      <clipPath id="in-np"><path d={ellipse(NP.cx, NP.cy, NP.rx, NP.ry)} /></clipPath>
+      <clipPath id="in-bqp"><path d={ellipse(BQP.cx, BQP.cy, BQP.rx, BQP.ry)} /></clipPath>
+    </defs>
+
+    <g class="region" data-k="pspace" tabindex="0">
+      <ellipse class="fill" cx="260" cy="200" rx="240" ry="180" />
+      <ellipse class="line draw d1" cx="260" cy="200" rx="240" ry="180" pathLength="1" />
+      <text class="name" x="260" y="46" text-anchor="middle">PSPACE</text>
+    </g>
+
+    <g class="mode b-only">
+    <g class="region k-np" data-k="np" tabindex="0">
+      <path class="fill" d={ellipse(NP.cx, NP.cy, NP.rx, NP.ry)} />
+      <path class="line draw d2" d={ellipse(NP.cx, NP.cy, NP.rx, NP.ry)} clip-path="url(#out-bqp)" pathLength="1" />
+      <text class="name" x="128" y="222" text-anchor="middle">NP</text>
+    </g>
+
+    <g class="region k-bqp" data-k="bqp" tabindex="0">
+      <path class="fill" d={ellipse(BQP.cx, BQP.cy, BQP.rx, BQP.ry)} />
+      <path class="line draw d3" d={ellipse(BQP.cx, BQP.cy, BQP.rx, BQP.ry)} clip-path="url(#out-np)" pathLength="1" />
+      <text class="name" x="392" y="207" text-anchor="middle">BQP</text>
+    </g>
+
+    <g class="frontier" aria-hidden="true">
+      <path class="f-np" d={ellipse(NP.cx, NP.cy, NP.rx, NP.ry)} clip-path="url(#in-bqp)" />
+      <path class="f-bqp" d={ellipse(BQP.cx, BQP.cy, BQP.rx, BQP.ry)} clip-path="url(#in-np)" />
+    </g>
+
+    </g>
+    <g class="region" data-k="p" tabindex="0">
+      <ellipse class="fill strong" cx="260" cy="220" rx="40" ry="34" />
+      <ellipse class="line draw d4" cx="260" cy="220" rx="40" ry="34" pathLength="1" />
+      <text class="name" x="260" y="227" text-anchor="middle">P</text>
+    </g>
+
+    <g class="mode b-only">
+    <g class="region point" data-k="factoring" tabindex="0">
+      <circle class="halo" cx="260" cy="160" r="9" />
+      <circle class="dot" cx="260" cy="160" r="3.4" />
+      <text class="tag" x="260" y="145" text-anchor="middle">factoring</text>
+    </g>
+    </g>
+
+    <g class="mode p-only">
+      <g class="region k-np" data-k="np" tabindex="0">
+        <g data-ring="np">
+          <ellipse class="rfill" cx="260" cy="220" rx="125" ry="75" />
+          <ellipse class="rline" cx="260" cy="220" rx="125" ry="75" />
+          <ellipse class="rhit" cx="260" cy="220" rx="125" ry="75" />
+        </g>
+        <text class="name lab" data-label="np" x="172" y="172" text-anchor="middle">NP</text>
+      </g>
+      <g class="region k-bqp" data-k="bqp" tabindex="0">
+        <g data-ring="bqp">
+          <ellipse class="rfill" cx="260" cy="220" rx="80" ry="100" />
+          <ellipse class="rline" cx="260" cy="220" rx="80" ry="100" />
+          <ellipse class="rhit" cx="260" cy="220" rx="80" ry="100" />
+        </g>
+        <text class="name lab" data-label="bqp" x="317" y="296" text-anchor="middle">BQP</text>
+      </g>
+    </g>
+  </svg>
+  <div class="switch" role="group" aria-label="View">
+    <button type="button" data-mode="believed" aria-pressed="true">Believed</button>
+    <button type="button" data-mode="proved" aria-pressed="false">Proved</button>
+  </div>
+  <p class="readout" aria-live="polite" data-readout></p>
+</complexity-map>
+
+<script>
+  // The Proved view. P (rx 40, ry 34) and PSPACE are fixed. NP and BQP each move between "equal to P" and "equal to PSPACE",
+  // because nothing proved rules either out. The bias keeps them different shapes in between (NP wide, BQP tall), and every
+  // frame stays inside PSPACE and outside P (checked numerically for all u and wobble values).
+  const RING_KEYS = ['np', 'bqp'] as const;
+  const RINGS = {
+    np: { wide: 45, tall: -27, period: 12, phase: 0, wobble: 17, wphase: 0.4, side: -1 },
+    bqp: { wide: -42, tall: 25.2, period: 15.5, phase: 2.1, wobble: 19, wphase: 2.5, side: 1 },
+  };
+  const envelope = (u: number) => Math.pow(Math.sin(Math.PI * u), 1.4) * Math.pow(1 - u, 0.9) * 2.4;
+  const DEFAULT = '';
+  const TEXT: Record<string, string> = {
+    p: '<b>P</b> Problems a classical computer solves in polynomial time. Contained in every class shown. Whether P is smaller than NP is open.',
+    np: '<b>NP</b> Problems whose solutions can be verified in polynomial time. Contained in PSPACE. Whether it is larger than P is open.',
+    bqp: '<b>BQP</b> Problems a quantum computer solves in polynomial time, with a small chance of error. Contains P, contained in PSPACE. How it compares with NP is open.',
+    pspace: '<b>PSPACE</b> Problems solvable using polynomial memory. Contains NP and BQP. Whether it is larger than either is open.',
+    factoring: '<b>Factoring</b> In BQP (Shor, 1994). No efficient classical method is known, but none is ruled out.',
+  };
+  const PROVED: Record<string, string> = {
+    np: '<b>NP</b> Proved to lie between P and PSPACE. It could equal either one, or anything in between.',
+    bqp: '<b>BQP</b> Proved to lie between P and PSPACE. It could equal either one, or anything in between.',
+  };
+  class ComplexityMap extends HTMLElement {
+    private readout!: HTMLElement;
+    private onOver = (e: Event) => {
+      const g = (e.target as Element).closest?.('[data-k]') as SVGElement | null;
+      this.set(g?.dataset.k ?? null);
+    };
+    private onOut = () => this.set(null);
+    private onClick = (e: Event) => {
+      const b = (e.target as Element).closest?.('button[data-mode]') as HTMLButtonElement | null;
+      if (!b) return;
+      this.dataset.mode = b.dataset.mode;
+      this.sync();
+      this.querySelectorAll('button[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      this.set(null);
+    };
+    private set(key: string | null) {
+      const proved = this.dataset.mode === 'proved';
+      this.readout.innerHTML = key ? (proved && PROVED[key]) || TEXT[key] : DEFAULT;
+      this.dataset.active = key ?? '';
+    }
+    private raf = 0;
+    private t0 = 0;
+    private seen = true;
+    private io?: IntersectionObserver;
+    private ringEls() {
+      return RING_KEYS.map((k) => ({
+        k,
+        els: [...this.querySelectorAll(`[data-ring="${k}"] ellipse`)] as SVGEllipseElement[],
+        label: this.querySelector(`[data-label="${k}"]`) as SVGTextElement,
+      }));
+    }
+    private render(t: number) {
+      for (const { k, els, label } of this.ringEls()) {
+        const c = RINGS[k];
+        const raw = Math.min(1, Math.max(0, 0.5 + 0.7 * Math.sin((2 * Math.PI * t) / c.period + c.phase)));
+        const u = raw * raw * (3 - 2 * raw); // dwells at P and at PSPACE
+        const w = 0.5 + 0.5 * Math.sin((2 * Math.PI * t) / c.wobble + c.wphase);
+        const s = envelope(u) * w;
+        const rx = 40 + 200 * u + c.wide * s;
+        const ry = 34 + 146 * u + c.tall * s;
+        const cy = 220 - 20 * u;
+        for (const e of els) { e.setAttribute('cy', cy.toFixed(2)); e.setAttribute('rx', rx.toFixed(2)); e.setAttribute('ry', ry.toFixed(2)); }
+        label.setAttribute('x', (260 + c.side * 0.707 * rx).toFixed(1));
+        label.setAttribute('y', (cy + c.side * 0.707 * ry + 5).toFixed(1));
+      }
+    }
+    private tick = (now: number) => {
+      this.raf = 0;
+      if (this.dataset.mode !== 'proved' || !this.seen || document.hidden) return;
+      if (!this.t0) this.t0 = now;
+      this.render((now - this.t0) / 1000);
+      this.raf = requestAnimationFrame(this.tick);
+    };
+    private sync() {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (this.dataset.mode === 'proved' && !still && !this.raf) { this.t0 = 0; this.raf = requestAnimationFrame(this.tick); }
+    }
+    connectedCallback() {
+      this.readout = this.querySelector('[data-readout]') as HTMLElement;
+      this.dataset.mode = this.dataset.mode || 'believed';
+      this.render(4);
+      this.io = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.sync(); });
+      this.io.observe(this);
+      this.addEventListener('click', this.onClick);
+      this.addEventListener('pointerover', this.onOver);
+      this.addEventListener('focusin', this.onOver);
+      this.addEventListener('pointerleave', this.onOut);
+      this.addEventListener('focusout', this.onOut);
+    }
+    disconnectedCallback() {
+      cancelAnimationFrame(this.raf); this.raf = 0; this.io?.disconnect();
+      this.removeEventListener('click', this.onClick);
+      this.removeEventListener('pointerover', this.onOver);
+      this.removeEventListener('focusin', this.onOver);
+      this.removeEventListener('pointerleave', this.onOut);
+      this.removeEventListener('focusout', this.onOut);
+    }
+  }
+  if (!customElements.get('complexity-map')) customElements.define('complexity-map', ComplexityMap);
+</script>
+
+<style>
+  complexity-map { display: block; width: 100%; max-width: 540px; margin-inline: auto; color: #cfe0ff; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .fill { fill: rgb(110 160 255 / 5%); transition: fill .25s; }
+  .fill.strong { fill: rgb(140 185 255 / 13%); }
+  .line { fill: none; stroke: rgb(165 200 255 / 80%); stroke-width: 1.15; transition: stroke .25s, stroke-width .25s; }
+  .frontier path { fill: none; stroke: #8dbbff; stroke-width: 1.4; stroke-dasharray: 4 5; }
+  .name { font-family: var(--display); font-size: 19px; font-style: italic; fill: #e8f0ff; pointer-events: none; }
+  .tag { font-family: var(--mono); font-size: 9.5px; fill: #9fb8e6; pointer-events: none; }
+  .dot { fill: #fff; }
+  .halo { fill: rgb(150 195 255 / 22%); }
+  .region { outline: none; cursor: default; }
+  .region:hover .fill, .region:focus-visible .fill { fill: rgb(120 170 255 / 14%); }
+  .region:hover .line, .region:focus-visible .line { stroke: #fff; stroke-width: 1.6; }
+  .region:hover .halo, .region:focus-visible .halo { fill: rgb(180 215 255 / 45%); }
+  .mode { transition: opacity .6s ease; }
+  .p-only { opacity: 0; pointer-events: none; }
+  complexity-map[data-mode='proved'] .b-only { opacity: 0; pointer-events: none; }
+  complexity-map[data-mode='proved'] .p-only { opacity: 1; pointer-events: auto; }
+  .rfill { pointer-events: none; }
+  .rline { fill: none; stroke-width: 1.4; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .rhit { fill: none; stroke: transparent; stroke-width: 16; vector-effect: non-scaling-stroke; pointer-events: stroke; }
+  .k-np .rfill, .k-np .fill { fill: rgb(120 170 255 / 8%); }
+  .k-bqp .rfill, .k-bqp .fill { fill: rgb(242 180 90 / 9%); }
+  .k-np .rline, .k-np .line { stroke: #8dbbff; } .k-np .name { fill: #a9cbff; }
+  .k-bqp .rline, .k-bqp .line { stroke: #f2b45a; } .k-bqp .name { fill: #f6c985; }
+  .k-bqp .rline { stroke-dasharray: 1.5 5; stroke-linecap: round; stroke-width: 2; }
+  .frontier .f-np { stroke: #8dbbff; }
+  .frontier .f-bqp { stroke: #f2b45a; stroke-dasharray: 1.5 5; stroke-linecap: round; stroke-width: 2; }
+  .lab { paint-order: stroke; stroke: #0a1428; stroke-width: 5px; stroke-linejoin: round; }
+  .k-np:hover .rline, .k-np:focus-visible .rline, .k-bqp:hover .rline, .k-bqp:focus-visible .rline { stroke: #fff; }
+  .k-np:hover .rfill, .k-bqp:hover .rfill { opacity: 1.8; }
+  .switch { display: flex; gap: .3rem; margin-top: 1.1rem; }
+  .switch button { font: inherit; font-family: var(--mono); font-size: .7rem; letter-spacing: .02em; padding: .35rem .8rem; border: 1px solid rgb(165 200 255 / 28%); border-radius: 999px; background: transparent; color: #93a9d2; cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
+  .switch button:hover { color: #fff; }
+  .switch button[aria-pressed='true'] { background: rgb(140 185 255 / 16%); border-color: rgb(165 200 255 / 60%); color: #fff; }
+  .readout { margin: .9rem 0 0; min-height: 3.6em; font-family: var(--mono); font-size: .72rem; line-height: 1.6; color: #93a9d2; }
+  .readout :global(b) { color: #e6efff; font-weight: 500; margin-right: .35rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s cubic-bezier(.5, 0, .2, 1) forwards; }
+    .d1 { animation-delay: .1s; } .d2 { animation-delay: .5s; } .d3 { animation-delay: .8s; } .d4 { animation-delay: 1.2s; animation-duration: 1s; }
+    .name, .tag, .dot, .halo { opacity: 0; animation: fade .8s ease 1.4s forwards; }
+    .fill { opacity: 0; animation: fade 1s ease .9s forwards; }
+    .frontier { opacity: 0; animation: fade 1s ease 1.6s forwards; }
+    .frontier path { animation: march 4s linear infinite; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lab { opacity: 1; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes march { to { stroke-dashoffset: -36; } }
+</style>

@@ -1,5 +1,5 @@
 ---
-title: "Recovering hidden structure from the Enigma"
+title: "Reconstructing the Enigma’s rotor wirings"
 homepageTitle: "Enigma Cryptanalysis"
 question: "What can intercepted Enigma indicators determine about the rotor wirings, and what can they never determine?"
 summary: "Rejewski recovered one Enigma rotor up to a twist and left the rest as brief remarks. With Jonah Weinbaum, I have formalised a complete procedure for the remaining rotors, twists, turnover notches and reflector, and proved exactly where two months of intercepts run out."

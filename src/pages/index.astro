@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import EnigmaReconstruction from '../components/EnigmaReconstruction.astro';
 import AtlasGraph from '../components/AtlasGraph.astro';
+import ComplexityMap from '../components/ComplexityMap.astro';
 import { personalData } from '../data/personal.js';
 import { entrySlug, formatDate, getAtlasContent } from '../lib/atlas';
 const { questions, investigations, posts, trail } = await getAtlasContent();
@@ -14,16 +15,22 @@ const recentUpdates = trail.slice(0, 3);
 <Layout title="Aaditya Shah — Mathematics, computation & experiments" description="CSE undergraduate at IIT Gandhinagar. Enigma cryptanalysis, contributions to quantum software, and experiments in computation.">
   <Header />
   <main id="main-content" class="notebook-home">
-    <section class="shell introduction" aria-labelledby="intro-title">
-      <div><h1 id="intro-title">Aaditya Shah</h1><p class="intro-line">Studying computation through<br class="desktop-break" /> mathematics and experiments.</p></div>
-      <div class="intro-bio"><p>I’m a second-year CSE undergraduate at IIT Gandhinagar, graduating in 2029. My current work spans Enigma cryptanalysis, quantum software contributions, and a quantum simulator in C. I’ve also started exploring computational complexity theory and its connections to quantum computing.</p><div class="intro-links"><a href="/about/">More about me</a><a href="/questions/">Current questions</a></div></div>
+    <section class="home-hero" aria-labelledby="intro-title">
+      <div class="shell introduction">
+        <div class="hero-text">
+          <h1 id="intro-title">Aaditya Shah</h1>
+          <p class="intro-line">Which problems can quantum computers solve better than classical ones, and why?</p>
+          <div class="intro-bio"><p>I’m a second-year CSE undergraduate at IIT Gandhinagar, graduating in 2029. My research so far is on reconstructing the wirings of the Enigma machine. I’m working toward an answer to the question above through complexity theory and the foundations of quantum computing. I’m looking for research internships in theoretical computer science and quantum computing.</p><div class="intro-links"><a href="/questions/">Current questions</a><a href="/about/">More about me</a></div></div>
+        </div>
+        <ComplexityMap />
+      </div>
     </section>
     <section class="shell work-section" aria-labelledby="work-heading">
       <div class="notebook-heading"><h2 id="work-heading">Selected work</h2><a href="/projects/" class="section-link">All projects</a></div>
       <article class="research-feature">
         <div class="research-copy">
           <div class="work-context meta"><span>Research</span><span class="work-state">Ongoing</span></div>
-          <h3><a href="/projects/enigma-cryptanalysis/">Recovering hidden<br class="desktop-break" /> structure from Enigma.</a></h3>
+          <h3><a href="/projects/enigma-cryptanalysis/">Reconstructing the<br class="desktop-break" /> Enigma’s wirings.</a></h3>
           <p>How much of a machine’s internal wiring can intercepted messages reveal? With Jonah Weinbaum, I’ve formalised a complete recovery of the Enigma I rotors, notches and reflector through permutation theory.</p>
           <p class="research-finding"><strong>Current finding</strong> Two months of intercepts always leave 26 machines that cannot be told apart. A third rotor order is what singles out the real one.</p>
           <div class="intro-links"><a href="/projects/enigma-cryptanalysis/">Read the investigation</a><a href="/enigma/determining-rotor-wirings.pdf">Read the preprint</a></div>

@@ -7,45 +7,141 @@
  */
 interface Props { compact?: boolean; }
 const { compact = false } = Astro.props;
-const contacts = Array.from({ length: 26 }, (_, i) => {
-  const angle = (i * 2 * Math.PI) / 26 - Math.PI / 2;
-  return { x: Math.cos(angle) * 43, y: Math.sin(angle) * 43 };
-});
-const rotors = [
-  { name: 'L', position: 'Left rotor', state: 'Shifts with M', x: 65 },
-  { name: 'M', position: 'Middle rotor', state: 'Twist s free', x: 195 },
-  { name: 'N', position: 'Right rotor', state: 'Recovered exactly', x: 325 },
-];
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const perm = (w: string) => [...w].map((c) => ALPHA.indexOf(c));
+// Real Enigma I rotors I, II and III. Words are read left to right: (pq)(i) = q(p(i)).
+const WL = perm('EKMFLGDQVZNTOWYHXUSPAIBRCJ');
+const WM = perm('AJDKSIRUXBLHWTMCQGZNPYFVOE');
+const WN = perm('BDFHJLCPRTXVNYEIWGAKMQSOUZ');
+const SP = 6, TOP = 34, COLW = 78, XL = 44, XM = 156, XN = 268, BOTTOM = TOP + 26 * SP;
+const yy = (i: number) => TOP + SP / 2 + i * SP;
+const ENTRY = ALPHA.indexOf('T');
+const JUNCTION = WL[ENTRY];
+const EXIT = WN[WM[JUNCTION]];
+const route = (k: number) => [
+  [XL - 14, yy(ENTRY)], [XL, yy(ENTRY)], [XL + COLW, yy(JUNCTION - k)], [XM, yy(JUNCTION - k)],
+  [XM + COLW, yy(WM[JUNCTION])], [XN, yy(WM[JUNCTION])], [XN + COLW, yy(EXIT)], [XN + COLW + 14, yy(EXIT)],
+].map(([x, y]) => `${x},${y}`).join(' ');
+const idx = Array.from({ length: 26 }, (_, i) => i);
 ---
 
 {compact && (
 <enigma-reconstruction class="compact">
   <figure>
     <header>
-      <h4>Inside the Enigma</h4>
-      <p>Three wired rotors scramble each letter. Two months of intercepts recover them only up to one shared shift.</p>
+      <h4>Wirings unknown</h4>
+      <p>We see only the letters that go in and come out of the machine. The work is to reconstruct the wiring inside each rotor from them.</p>
     </header>
-    <svg viewBox="0 0 390 158" role="img" aria-labelledby="enigma-rotors-title enigma-rotors-desc">
-      <title id="enigma-rotors-title">Three rotors in an Enigma reconstruction</title>
-      <desc id="enigma-rotors-desc">With two months of data, the right rotor N is recovered exactly, while the middle rotor M and left rotor L remain tied together by one undetermined shift. The drawn wires are illustrative.</desc>
-      {rotors.map(rotor => <g class="rotor" data-rotor={rotor.name} transform={`translate(${rotor.x} 76)`}>
-        <text class="position" y="-64" text-anchor="middle">{rotor.position}</text>
-        <circle class="rim" r="52" />
-        <g class="wires" aria-hidden="true">{[0, 3, 7, 10, 14, 18, 21, 24].map((i, j) => {
-          const start = contacts[i];
-          const end = contacts[(i + 9 + j * 2) % 26];
-          return <path d={`M ${start.x} ${start.y} Q 0 ${j % 2 ? 22 : -22} ${end.x} ${end.y}`} />;
-        })}</g>
-        <g class="contacts" aria-hidden="true">{contacts.map(point => <circle cx={point.x} cy={point.y} r="1.9" />)}</g>
-        <circle class="hub" r="15" />
-        <text class="rotor-name" y="6" text-anchor="middle">{rotor.name}</text>
-        <text class="rotor-state" y="76" text-anchor="middle">{rotor.state}</text>
-      </g>)}
+    <svg viewBox="0 0 390 232" role="img" aria-labelledby="enigma-rotors-title enigma-rotors-desc">
+      <title id="enigma-rotors-title">A letter passing through the left, middle and right Enigma rotors</title>
+      <desc id="enigma-rotors-desc">The letter {ALPHA[ENTRY]} enters on the left and always leaves as {ALPHA[EXIT]}, even as the middle rotor is turned one position at a time and the left rotor is turned back by the same amount. Only the route between the left and middle rotors changes.</desc>
+      <defs>
+        <clipPath id="er-clip-L"><rect x={XL} y={TOP} width={COLW} height={26 * SP} /></clipPath>
+        <clipPath id="er-clip-M"><rect x={XM} y={TOP} width={COLW} height={26 * SP} /></clipPath>
+        <clipPath id="er-clip-gap"><rect x={XL + COLW} y={TOP} width={XM - XL - COLW} height={26 * SP} /></clipPath>
+      </defs>
+      <text class="position" x={XL + COLW / 2} y="22" text-anchor="middle">Left rotor</text>
+      <text class="position" x={XM + COLW / 2} y="22" text-anchor="middle">Middle rotor</text>
+      <text class="position" x={XN + COLW / 2} y="22" text-anchor="middle">Right rotor</text>
+      <rect class="col" x={XL} y={TOP} width={COLW} height={26 * SP} rx="5" />
+      <rect class="col" x={XM} y={TOP} width={COLW} height={26 * SP} rx="5" />
+      <rect class="col" x={XN} y={TOP} width={COLW} height={26 * SP} rx="5" />
+      <g class="wires" clip-path="url(#er-clip-L)" aria-hidden="true">{idx.map((c) => <line data-wl={c} x1={XL} y1={yy(c)} x2={XL + COLW} y2={yy(WL[c])} />)}</g>
+      <g class="wires" clip-path="url(#er-clip-M)" aria-hidden="true">{idx.map((c) => <line data-wm={c} x1={XM} y1={yy(c)} x2={XM + COLW} y2={yy(WM[c])} />)}</g>
+      <g class="wires fixed" aria-hidden="true">{idx.map((c) => <line x1={XN} y1={yy(c)} x2={XN + COLW} y2={yy(WN[c])} />)}</g>
+      <g class="ties" clip-path="url(#er-clip-gap)" aria-hidden="true">{idx.map((p) => <line data-tie={p} x1={XL + COLW} y1={yy(p)} x2={XM} y2={yy(p)} />)}</g>
+      <g class="ties" aria-hidden="true">{idx.map((p) => <line x1={XM + COLW} y1={yy(p)} x2={XN} y2={yy(p)} />)}</g>
+      <polyline class="route" data-route points={route(0)} />
+      <text class="letter" x={XL - 20} y={yy(ENTRY) + 4} text-anchor="end">{ALPHA[ENTRY]}</text>
+      <text class="letter" x={XN + COLW + 20} y={yy(EXIT) + 4}>{ALPHA[EXIT]}</text>
+      <text class="turn" data-turn="L" x={XL + COLW / 2} y={BOTTOM + 20} text-anchor="middle">turned 0</text>
+      <text class="turn" data-turn="M" x={XM + COLW / 2} y={BOTTOM + 20} text-anchor="middle">turned 0</text>
+      <text class="turn still" x={XN + COLW / 2} y={BOTTOM + 20} text-anchor="middle">recovered</text>
     </svg>
-    <figcaption>Illustrative wiring. <a href="/projects/enigma-cryptanalysis/#two-months-are-never-enough">Try to tell 26 different machines apart</a></figcaption>
+    <p class="twist-same">{ALPHA[ENTRY]} always leaves as {ALPHA[EXIT]}. All 26 turns of M and L give the same intercepts, so the data cannot tell them apart.</p>
+    <figcaption>Dashed rotors: wiring known only up to this shift. Drawn with the real Enigma I wirings. <a href="/projects/enigma-cryptanalysis/#two-months-are-never-enough">Try to tell 26 different machines apart</a></figcaption>
   </figure>
 </enigma-reconstruction>
 )}
+
+<script>
+  // Homepage panel: turn the middle rotor M by k positions and the left rotor L back by k (M -> P^k M, L -> L P^-k).
+  // The composite map is unchanged for every k, so the highlighted letter always leaves in the same place.
+  const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const perm = (w: string) => [...w].map((c) => ALPHA.indexOf(c));
+  const WL = perm('EKMFLGDQVZNTOWYHXUSPAIBRCJ');
+  const WM = perm('AJDKSIRUXBLHWTMCQGZNPYFVOE');
+  const WN = perm('BDFHJLCPRTXVNYEIWGAKMQSOUZ');
+  const SP = 6, TOP = 34, COLW = 78, XL = 44, XM = 156, XN = 268;
+  const yy = (i: number) => TOP + SP / 2 + i * SP;
+  const ENTRY = ALPHA.indexOf('T');
+  const JUNCTION = WL[ENTRY];
+  const EXIT = WN[WM[JUNCTION]];
+  // k runs through all 26 turns, one position per step, then wraps around.
+  const STEP_MS = 950, SLIDE_MS = 400;
+  const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const mod = (n: number) => ((n % 26) + 26) % 26;
+  const sign = (n: number) => (n === 0 ? '0' : `+${n}`);
+  // Row of a contact that sits at row r when k = 0; moves up by one row per step and wraps.
+  // A step that wraps around the end of the column snaps instead of sweeping across it.
+  const rowAt = (r: number, from: number, to: number, e: number) => {
+    const a = mod(r - from), b = mod(r - to);
+    return Math.abs(b - a) > 1.5 ? (e < 0.5 ? a : b) : a + (b - a) * e;
+  };
+  const cleanups: Array<() => void> = [];
+
+  const setup = () => {
+    document.querySelectorAll<HTMLElement>('enigma-reconstruction.compact').forEach((root) => {
+      if (root.dataset.live) return;
+      root.dataset.live = '1';
+      const wl = [...root.querySelectorAll<SVGLineElement>('[data-wl]')];
+      const wm = [...root.querySelectorAll<SVGLineElement>('[data-wm]')];
+      const ties = [...root.querySelectorAll<SVGLineElement>('[data-tie]')];
+      const routeEl = root.querySelector<SVGPolylineElement>('[data-route]')!;
+      const turnL = root.querySelector<SVGTextElement>('[data-turn="L"]')!;
+      const turnM = root.querySelector<SVGTextElement>('[data-turn="M"]')!;
+
+      const draw = (from: number, to: number, e: number) => {
+        wl.forEach((l, c) => l.setAttribute('y2', String(yy(rowAt(WL[c], from, to, e)))));
+        wm.forEach((l, c) => l.setAttribute('y1', String(yy(rowAt(c, from, to, e)))));
+        ties.forEach((l, p) => { const y = String(yy(rowAt(p, from, to, e))); l.setAttribute('y1', y); l.setAttribute('y2', y); });
+        const yj = yy(rowAt(JUNCTION, from, to, e));
+        routeEl.setAttribute('points', [
+          [XL - 14, yy(ENTRY)], [XL, yy(ENTRY)], [XL + COLW, yj], [XM, yj],
+          [XM + COLW, yy(WM[JUNCTION])], [XN, yy(WM[JUNCTION])], [XN + COLW, yy(EXIT)], [XN + COLW + 14, yy(EXIT)],
+        ].map(([x, y]) => `${x},${y}`).join(' '));
+        const label = e >= 1 ? to : from;
+        turnL.textContent = `turned ${label ? '−' + label : '0'}`;
+        turnM.textContent = `turned ${sign(label)}`;
+      };
+
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      let seen = true, raf = 0, t0 = 0, last = 0, elapsed = 0;
+      const frame = (now: number) => {
+        raf = 0;
+        if (reduce.matches || !seen || document.hidden) { last = 0; return; }
+        if (last) elapsed += Math.min(250, now - last);
+        last = now;
+        const n = Math.floor(elapsed / STEP_MS);
+        const into = elapsed - n * STEP_MS;
+        const from = n % 26, to = (n + 1) % 26;
+        const e = ease(Math.min(1, into / SLIDE_MS));
+        draw(from, to, into >= SLIDE_MS ? 1 : e);
+        raf = requestAnimationFrame(frame);
+      };
+      const kick = () => { if (!raf && !reduce.matches && seen && !document.hidden) raf = requestAnimationFrame(frame); };
+      const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; kick(); });
+      io.observe(root);
+      const vis = () => kick();
+      document.addEventListener('visibilitychange', vis);
+      draw(0, 0, 0);
+      kick();
+      cleanups.push(() => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', vis); delete root.dataset.live; });
+    });
+  };
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', () => { cleanups.splice(0).forEach((fn) => fn()); });
+</script>
 
 <script>
   const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -245,15 +341,17 @@ const rotors = [
   figcaption { border-top: 1px solid var(--line); padding-top: .8rem; font-size: .72rem; line-height: 1.6; color: var(--ink-soft); }
   figcaption a { color: var(--blue); text-underline-offset: .2em; }
   svg { display: block; width: 100%; max-width: 390px; height: auto; margin: 1.25rem auto 1rem; overflow: visible; }
-  .rim { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
-  .contacts { fill: var(--ink-soft); }
-  .wires { fill: none; stroke: var(--ink-soft); stroke-width: 1; opacity: .35; }
-  .hub { fill: var(--paper-deep); }
-  .rotor-name { fill: var(--ink); font-family: var(--display); font-size: 20px; }
   .position { fill: var(--ink); font-family: var(--sans); font-size: 12px; }
-  .rotor-state { fill: var(--ink-soft); font-family: var(--sans); font-size: 11px; }
-  [data-rotor='N'] .wires { stroke: var(--blue); opacity: .8; }
-  [data-rotor='M'] .rim, [data-rotor='L'] .rim { stroke: var(--blue); stroke-dasharray: 5 3; }
+  .position { fill: var(--ink); font-family: var(--sans); font-size: 12px; }
+  .col { fill: none; stroke: var(--line-strong); stroke-width: 1.2; }
+  .wires:not(.fixed) line { stroke-dasharray: 3 2.5; }
+  .wires line { stroke: var(--ink-soft); stroke-width: .8; opacity: .38; }
+  .ties line { stroke: var(--ink-soft); stroke-width: .6; opacity: .22; }
+  .route { fill: none; stroke: var(--amber, #f2b45a); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+  .letter { fill: var(--amber, #f2b45a); font-family: var(--display); font-size: 17px; }
+  .turn { fill: var(--ink-soft); font-family: var(--mono, ui-monospace, monospace); font-size: 10.5px; }
+  .turn.still { opacity: .7; }
+  .twist-same { margin: .2rem 0 1.1rem; text-align: center; font-size: .84rem; color: var(--ink); }
   @media (max-width: 520px) { figure { padding: 1rem; } }
 </style>
 

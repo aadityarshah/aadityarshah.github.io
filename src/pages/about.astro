@@ -3,6 +3,9 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { personalData } from '../data/personal.js';
+import { ACTIVE_ENTRY_COUNT, getAtlasContent, questionEntries } from '../lib/atlas';
+const { questions } = await getAtlasContent();
+const activeQuestions = questionEntries(questions).slice(0, ACTIVE_ENTRY_COUNT).map((entry) => entry.questions[0]);
 ---
 
 <Layout title="About — Aaditya Shah" description="About Aaditya Shah, his method, interests, and longer horizon.">
@@ -11,21 +14,35 @@ import { personalData } from '../data/personal.js';
     <header class="page-hero">
       <div class="shell">
         <p class="eyebrow">About</p>
-        <h1>A little about me.</h1>
-        <p>I am Aaditya Shah, a second-year B.Tech student in Computer Science and Engineering at IIT Gandhinagar, graduating in 2029. I am drawn to difficult questions at the meeting point of mathematics, computation, and engineered systems.</p>
+        <h1>About me.</h1>
+        <p>I’m a second-year CSE student at IIT Gandhinagar, graduating in 2029. I started in Mechanical Engineering and switched to Computer Science after my first semester.</p>
       </div>
     </header>
 
     <section class="section">
       <div class="shell about-grid">
         <aside class="about-aside">
-          <p class="eyebrow">Current focus</p>
-          <p>Mathematical foundations<br />Enigma cryptanalysis<br />Computational complexity theory<br />Exploring quantum computing<br />Algorithms and data structures<br />Interactive systems as a medium<br />Design and collaboration<br />Philosophy of knowledge and mind</p>
+          <dl class="about-facts">
+            <div><dt>Studying</dt><dd>B.Tech in Computer Science and Engineering, IIT Gandhinagar, 2029</dd></div>
+            <div><dt>Looking for</dt><dd>Research internships in theoretical computer science and quantum computing</dd></div>
+            <div><dt>Questions I’m on</dt><dd>{activeQuestions.map((question) => <a href={`/questions/${question.id}/`}>{question.data.title}</a>)}</dd></div>
+            <div><dt>Elsewhere</dt><dd><a href={`mailto:${personalData.socialLinks.mail}`}>Email</a><a href={personalData.socialLinks.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href={personalData.socialLinks.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></dd></div>
+          </dl>
         </aside>
         <div class="about-copy">
           <p class="about-lede">I use mathematics to understand a system, and programming to test whether that understanding holds.</p>
-          <p>I entered IIT Gandhinagar in Mechanical Engineering and changed to Computer Science after my first semester. Since then, I have built Android apps, simulations, and interactive web experiences while moving toward research in mathematics and computation.</p>
-          <p>Enigma cryptanalysis is my main research thread. Alongside it, I have started exploring computational complexity theory and, eventually, its intersection with quantum computing. I am also studying the mathematical foundations of quantum computing, learning algorithms more deliberately, and reading philosophy—especially questions about knowledge, consciousness, ethics, and what it means to understand something.</p>
+          <p>Underneath both is a habit I can’t switch off: asking why. Why an idea works, how anyone first thought of it, and why I believe what I believe. I would rather test a belief, my own included, than keep it because it is comfortable.</p>
+          <h2 class="about-sub">What I’m working toward</h2>
+          <p>My main question is which problems quantum computers can solve better than classical ones, and why. I’m not working on it directly yet. I’m building what it needs first: computational complexity, the foundations of quantum computing, and the mathematics underneath both.</p>
+          <h2 class="about-sub">What changed</h2>
+          <p>I have always enjoyed solving problems in mathematics. My SRIP project on the Enigma showed me a side of it I enjoy even more: how a physical system becomes a mathematical model, and how the model then shows what can and cannot be determined. That meant proof, abstraction and exposition, stating an idea so that someone else can check it. I care most about the part of research that can’t be automated, which is understanding.</p>
+          <h2 class="about-sub">How I read</h2>
+          <p>I go back to original papers to see how an idea first appeared. Schrödinger’s equation is one I’ve studied this way. It wasn’t derived rigorously, so how did anyone come to write it down?</p>
+          <p>I like two kinds of books. Some are compact and rigorous. Others are made entirely of ideas, with no mathematics or formal proof, only careful logic: philosophy and logic, asking what knowledge is, what consciousness is, what ethics asks of us, and what it means to understand something.</p>
+          <h2 class="about-sub">Why I build software</h2>
+          <p>I have built Android apps, simulations and interactive web pages. For me software is a way to test an idea and to explain it so that anyone can follow.</p>
+          <h2 class="about-sub">Beyond research</h2>
+          <p>I have started to like writing, which seems to me one of the best ways to convey an idea and keep it, and this site is where I do that. I like logical discussions and arguments, and I like chess. Away from screens I play a bit of tennis and walk in nature.</p>
         </div>
       </div>
     </section>
@@ -43,19 +60,9 @@ import { personalData } from '../data/personal.js';
 
     <section class="section">
       <div class="shell horizon">
-        <div><p class="eyebrow">Long horizon</p><blockquote>The horizon is larger than software.</blockquote></div>
+        <blockquote>Looking for research internships.</blockquote>
         <div class="horizon-copy">
-          <p>Over time, I want to move closer to technologies that change what humans can understand or build—especially quantum systems, intelligence, energy, and computation that meets the physical world.</p>
-          <p>This site is my working notebook: a place to record experiments, explain changed conclusions, and return to questions as I learn more.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="shell horizon">
-        <blockquote>Working on something difficult?</blockquote>
-        <div class="horizon-copy">
-          <p>I am always glad to hear from people thinking carefully about mathematics, computation, research, or complex systems.</p>
+          <p>I’m looking for research internships in theoretical computer science and quantum computing. If you work on something in this area, or close to it, I’d be glad to hear from you.</p>
           <div class="hero-actions"><a class="button primary" href={`mailto:${personalData.socialLinks.mail}`}>Write to me ↗</a><a class="button secondary" href={personalData.socialLinks.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
         </div>
       </div>
