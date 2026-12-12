@@ -15,8 +15,7 @@ const investigationTitle = (id: string) => investigations.find((item) => item.id
   <Header />
   <main id="main-content" class="questions-page">
     <header class="page-hero"><div class="shell"><h1>Questions I’m exploring</h1><p>These are questions I keep coming back to. Some have become investigations. Others are things I have only started exploring.</p></div></header>
-    <section class="shell q-active" aria-labelledby="active-heading">
-      <h2 class="q-section-label" id="active-heading">Active now</h2>
+    <section class="shell q-active" aria-label="Questions">
       <ol class="q-active-list">
         {active.map((entry, index) => {
           const [lead, ...rest] = entry.questions;
@@ -55,7 +54,7 @@ const investigationTitle = (id: string) => investigations.find((item) => item.id
     </section>
     {parked.length > 0 && (
       <section class="shell q-parked" aria-labelledby="parked-heading">
-        <h2 class="q-section-label" id="parked-heading">Parked <small>not active right now, but I want to work on them</small></h2>
+        <h2 class="q-section-label" id="parked-heading">More questions</h2>
         <ul class="q-parked-list">
           {parked.map((question) => (
             <li>
