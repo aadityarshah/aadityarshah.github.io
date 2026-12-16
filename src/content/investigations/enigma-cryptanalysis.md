@@ -17,7 +17,7 @@ cover:
   src: "/assets/enigma.avif"
   alt: "An Enigma machine with mechanical rotors and keys"
 evidence:
-  - label: "Rotor wiring preprint"
+  - label: "Rotor wiring working draft"
     url: "/enigma/determining-rotor-wirings.pdf"
   - label: "SRIP report"
     url: "https://aadityarshah.github.io/srip-2026/srip_2026_report.pdf"
@@ -42,9 +42,9 @@ milestones:
     summary: "Jonah Weinbaum spotted an extra factor from the middle rotor's unresolved twist. The candidate count in the tested setup grew from 26 to 676."
   - date: 2026-12-11
     label: "Full recovery methods"
-    summary: "Returned to the problem and, with Jonah Weinbaum, formalised it fully, worked out recovery methods for all three cases and proved that two months always leave at least 26 indistinguishable machines. Written up as a preprint."
+    summary: "Returned to the problem and, with Jonah Weinbaum, formalised it fully, worked out recovery methods for all three cases and proved that two months always leave at least 26 indistinguishable machines. Written up as a working draft."
 currentBelief: "Two months of indicator data can never single out the Enigma's wiring. In every rotor-order case, at least 26 different machines reproduce every intercept exactly. A third rotor order removes the ambiguity, and the Enigma manual's test message is the most likely source of one for Rejewski."
-evidenceSummary: "The preprint gives a recovery procedure for each of the three rotor-order cases. It adds a turnover-based method for the middle rotor that succeeded in virtually every simulation of the middle-rotor-fixed case, where the earlier method succeeds about 60% of the time. It also proves the 26-machine lower bound. A brute-force check with the real Enigma I wirings finds exactly 26."
+evidenceSummary: "The working draft gives a recovery procedure for each of the three rotor-order cases. It adds a turnover-based method for the middle rotor that succeeded in virtually every simulation of the middle-rotor-fixed case, where the earlier method succeeds about 60% of the time. It also proves the 26-machine lower bound. A brute-force check with the real Enigma I wirings finds exactly 26."
 changedMind: "The spin I found in July was not a gap in a particular method. It is one face of a symmetry of the machine: shift the middle rotor's twist, compensate in the left rotor, and every intercept stays the same. No cleverer use of the same two months could have removed it."
 openQuestions:
   - "How often does each method find the day configurations it needs in a real month? A combinatorial success-rate analysis would compare all the published procedures."
@@ -60,7 +60,7 @@ Later reconstructions filled in parts of the gap. [Lawrence's procedure](https:/
 
 This investigation asks the question underneath all of these: **given exactly the data Rejewski had, what can be recovered, by which procedure, and what can no procedure recover?**
 
-The full answer is in the [preprint](/enigma/determining-rotor-wirings.pdf), written with Jonah Weinbaum. The short version:
+The full answer is in the [working draft](/enigma/determining-rotor-wirings.pdf), written with Jonah Weinbaum. The short version:
 
 1. Every rotor, the reflector and the notches can be recovered **up to a single shared shift**.
 2. That last shift is a genuine symmetry of the data, so **two months can never determine it**.
@@ -114,7 +114,7 @@ Rejewski [had day keys](https://doi.org/10.1109/MAHC.1981.10033) for September a
 
 ## The problem, stated precisely
 
-The [preprint](/enigma/determining-rotor-wirings.pdf) fixes what is assumed known: the day keys, the involutions $A_i$ for every day of both months, and $\Sigma_U$ for the two rotors that sat on the right. Pick representatives and write
+The [working draft](/enigma/determining-rotor-wirings.pdf) fixes what is assumed known: the day keys, the involutions $A_i$ for every day of both months, and $\Sigma_U$ for the two rotors that sat on the right. Pick representatives and write
 
 $$
 N = P^{r}N_0,\qquad M = P^{s}M_0,\qquad L = P^{t}L_0 .
@@ -134,7 +134,7 @@ Fix September's order as $(L, M, N)$. October must put a different rotor on the 
 
 ## The recovery toolkit
 
-The preprint builds four methods. Each one turns a choice of days into a conjugacy equation, the same trick Rejewski used for the right rotor.
+The working draft builds four methods. Each one turns a choice of days into a conjugacy equation, the same trick Rejewski used for the right rotor.
 
 ### 1. Turnover notches
 
