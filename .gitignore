@@ -80,3 +80,6 @@ target/
 local.properties
 .gradle/
 *.iml
+
+# Claude
+.claude/
